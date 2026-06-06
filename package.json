@@ -36,7 +36,8 @@
     "bench:diagnose": "tsx src/eval/bench/diagnose.ts",
     "bench:ablate": "tsx src/eval/bench/ablate.ts",
     "bench:ablate-synth": "tsx src/eval/bench/ablate-synth.ts",
-    "impact:eval": "tsx src/eval/impact/run.ts"
+    "impact:eval": "tsx src/eval/impact/run.ts",
+    "eval:recall": "tsx src/eval/recall/run.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
