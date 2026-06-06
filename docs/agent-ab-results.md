@@ -91,3 +91,40 @@ layer** (standardized commands / important files / test↔area maps — team *in
 which no grep/LSP/`tsc` provides and no recall metric captures), and **weaker agents
 / larger-unfamiliar repos** where grep+tsc actually flail. Those — not code
 intelligence — are where to look next, if anywhere.
+
+---
+
+# Weak-agent A/B (cost asymmetry)
+
+Re-ran the orientation A/B with **haiku** agents (vs the opus run above) to test
+"do cheap agents punch up with takode?".
+
+| metric | grep | takode | Δ |
+|---|---|---|---|
+| recall | 0.90 | 0.90 | 0.00 |
+| precision | 0.82 | 0.86 | +0.04 |
+| files opened | 6.7 | 7.2 | +0.5 |
+| **tool calls** | **17.1** | **11.4** | **−5.7 (−33%)** |
+
+**Correctness lift: none.** A cheap agent already reaches 0.90 recall with grep on
+these (single-package, fairly clear) tasks — takode does not make it find more of
+the right files. So "cheap agents become as correct as expensive ones" is **not**
+supported here.
+
+**Efficiency lift: real, and it scales with agent weakness.** The weak agent
+*flails* with grep (17 tool calls); takode condenses that to 11 (−33%). The strong
+agent was already efficient (6.8), so takode slightly *added* calls (8.1). takode's
+effort-reduction shows up exactly where the agent is inefficient — cheap models.
+
+Honest reframe of the cost-asymmetry pitch: not "cheap models punch up" (capability)
+but "cheap models flail less" (fewer round-trips → cheaper/faster at scale). Real,
+but narrower — and these tasks may be too easy to expose a correctness gap; harder
+settings (large monorepos, ambiguous tasks) remain untested.
+
+## Net across all four A/Bs
+takode is **not a correctness multiplier** for capable agents (orientation tied,
+during/after tied-to-worse). Its measured wins are (1) **efficiency for cheap
+agents** (−33% tool calls) and (2) the new beyond-grep capability **`recall`**
+(institutional memory — surfaces the precedent PR + files to mirror; demos well,
+outcome-eval still TODO). The wedge is cost/efficiency + stateful repo knowledge +
+the team layer — not out-grepping a smart agent.
