@@ -6,6 +6,7 @@ import { registerValidateChange } from './tools/validateChange.js';
 import { registerPrepareTask } from './tools/prepareTask.js';
 import { registerImpactOf } from './tools/impactOf.js';
 import { registerSearch } from './tools/search.js';
+import { registerRecall } from './tools/recall.js';
 
 // Kept in sync with package.json manually; package.json lives outside `src` (rootDir)
 // so importing it would pull it into the build and break the rootDir boundary.
@@ -49,6 +50,7 @@ export function createServer(ctx?: RuntimeContext): McpServer {
   if (ctx) {
     registerPrepareTask(server, ctx);
     registerSearch(server, ctx);
+    registerRecall(server, ctx);
     registerImpactOf(server, ctx);
     registerInspectChange(server, ctx);
     registerValidateChange(server, ctx);
