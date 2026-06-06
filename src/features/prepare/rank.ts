@@ -3,6 +3,7 @@ import type { QueryModel } from './query.js';
 import { splitIdentifier } from './query.js';
 import { splitPath } from '../../util/paths.js';
 import type { LexHit } from '../../util/rg.js';
+import { DEFAULT_RANK_CONFIG, type RankConfig } from './weights.js';
 
 export interface RankedFile {
   path: string;
@@ -35,17 +36,6 @@ export interface RankScope {
   confidence: number;
   packageDir: (relPath: string) => string | undefined;
 }
-
-const W = { sym: 0.42, path: 0.2, lex: 0.16, importExp: 0.1, agreement: 0.1 };
-const EXACT_BONUS = 0.15; // an exact hit on a derived symbol name is the strongest signal
-const AGREEMENT_CAP = 2; // diminishing returns past 3 agreeing sources
-const PKG_BOOST = 0.2; // lift files in the inferred target package (boost-only, no penalty)
-const MIN_BOOST_BASE = 0.05; // don't boost a near-zero in-package candidate (noise guard)
-const HUB_THRESHOLD = 25;
-const STRONG = 0.45;
-const FLOOR = 0.2;
-const MAX_FILES = 8;
-const MAX_SYMBOLS = 10;
 
 interface FileScore {
   file: RepoFile;
@@ -93,7 +83,9 @@ export function rankFiles(
   query: QueryModel,
   lexHits: Map<string, LexHit>,
   scope?: RankScope,
+  config: RankConfig = DEFAULT_RANK_CONFIG,
 ): RankResult {
+  const c = config;
   const groundedRoots = [...new Set(query.groundedTerms)];
   const breadthDenom = Math.max(1, groundedRoots.length);
   const entitySet = new Set(query.entityTerms);
@@ -103,9 +95,7 @@ export function rankFiles(
   let maxLex = 1;
   for (const hit of lexHits.values()) maxLex = Math.max(maxLex, hit.count);
 
-  // IDF over the indexed corpus: a term matching few files is distinctive and its
-  // matches should count for more (this is what makes grep good at rare literal
-  // identifiers — captured here inside the multi-signal frame).
+  // IDF over the indexed corpus: a term matching few files is distinctive.
   const N = Math.max(1, index.allFiles().length);
   const df = new Map<string, number>();
   for (const hit of lexHits.values()) for (const t of hit.matchedTerms) df.set(t, (df.get(t) ?? 0) + 1);
@@ -194,9 +184,9 @@ export function rankFiles(
 
   // --- S4 import-graph 1-hop expansion (damped) ---
   const baseOf = (fs: FileScore): number =>
-    W.sym * fs.symScore + W.path * fs.pathScore + W.lex * fs.lexDensity;
+    c.wSym * fs.symScore + c.wPath * fs.pathScore + c.wLex * fs.lexDensity;
   for (const fs of [...scores.values()]) {
-    if (baseOf(fs) < STRONG) continue;
+    if (baseOf(fs) < c.strong) continue;
     const neighbors = new Set([...fs.file.resolvedImports, ...index.importersOf(fs.file.path)]);
     for (const nb of neighbors) {
       const nbFile = index.file(nb);
@@ -232,8 +222,7 @@ export function rankFiles(
   const boostedPaths: string[] = [];
   const suppressedPaths: string[] = [];
   for (const fs of scores.values()) {
-    // Agreement counts only the primary signals (symbol/path/lexical); a damped
-    // import-expansion boost should not inflate the agreement bonus on its own.
+    // Agreement counts only the primary signals (symbol/path/lexical).
     const primary: string[] = [];
     if (fs.symScore > 0) primary.push('symbol');
     if (fs.pathScore > 0) primary.push('path');
@@ -242,61 +231,51 @@ export function rankFiles(
     if (fs.importExp > 0) sources.push('import');
 
     let score =
-      W.sym * fs.symScore +
-      W.path * fs.pathScore +
-      W.lex * fs.lexDensity +
-      W.importExp * fs.importExp +
-      W.agreement * Math.min(AGREEMENT_CAP, Math.max(0, primary.length - 1));
-    if (fs.exactMatch) score += EXACT_BONUS;
+      c.wSym * fs.symScore +
+      c.wPath * fs.pathScore +
+      c.wLex * fs.lexDensity +
+      c.wImportExp * fs.importExp +
+      c.wAgreement * Math.min(c.agreementCap, Math.max(0, primary.length - 1));
+    if (fs.exactMatch) score += c.exactBonus;
 
     const inDegree = index.importersOf(fs.file.path).length;
-    if (inDegree > HUB_THRESHOLD && fs.symScore < 0.7) {
-      score -= 0.3 * Math.min(1, inDegree / 200);
+    if (c.hubPenalty > 0 && inDegree > c.hubThreshold && fs.symScore < 0.7) {
+      score -= c.hubPenalty * Math.min(1, inDegree / 200);
     }
-    // Penalize barrels/generated files UNLESS they actually match what's sought
-    // (e.g. an index.ts that re-exports the target symbol shouldn't be buried).
-    if (isBarrelOrGenerated(fs.file.path) && !fs.exactMatch && fs.lexDensity < 0.5) {
-      score -= 0.4;
+    if (c.barrelPenalty > 0 && isBarrelOrGenerated(fs.file.path) && !fs.exactMatch && fs.lexDensity < 0.5) {
+      score -= c.barrelPenalty;
     }
-    // A lexical-only match on COMMON terms is the "just grep" noise case — cap it.
-    // A lexical-only match driven by a rare/distinctive term (high lexDensity) is
-    // genuine signal and is left to rank.
-    if (primary.length === 1 && primary[0] === 'lexical' && fs.lexDensity < 0.55) {
+    if (c.lexCapEnabled && primary.length === 1 && primary[0] === 'lexical' && fs.lexDensity < 0.55) {
       score = Math.min(score, 0.45);
     }
 
-    // Package-aware boost (monorepos): BOOST-ONLY. Lift files in the inferred
-    // target package, but never penalize other packages — a wrong inference must
-    // never bury correct files (held-out validation showed the penalty turned a
-    // confident mis-inference into an active regression). Don't rescue a near-zero
-    // in-package candidate just for being in-package (noise guard).
-    if (scope) {
+    // Package-aware boost (monorepos): BOOST-ONLY, with a noise guard.
+    if (scope && c.pkgBoost > 0) {
       const pdir = scope.packageDir(fs.file.path);
-      const primarySignal = W.sym * fs.symScore + W.path * fs.pathScore + W.lex * fs.lexDensity;
-      if (pdir === scope.targetDir && primarySignal >= MIN_BOOST_BASE) {
-        score += PKG_BOOST * scope.confidence;
+      const primarySignal = c.wSym * fs.symScore + c.wPath * fs.pathScore + c.wLex * fs.lexDensity;
+      if (pdir === scope.targetDir && primarySignal >= c.minBoostBase) {
+        score += c.pkgBoost * scope.confidence;
         boostedPaths.push(fs.file.path);
       }
     }
 
     score = Math.max(0, Math.min(1, score));
-    if (score < FLOOR) continue;
+    if (score < c.floor) continue;
     ranked.push({ path: fs.file.path, score, reason: buildReason(fs, sources), sources });
   }
 
   ranked.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path));
 
-  // gap-cut: stop at a score cliff (next < 0.6 × previous)
+  // gap-cut: stop at a score cliff (next < gapCut × previous); gapCut<=0 disables.
   const files: RankedFile[] = [];
   let prev = 0;
   for (const r of ranked) {
-    if (files.length >= MAX_FILES) break;
-    if (files.length > 0 && r.score < 0.6 * prev) break;
+    if (files.length >= c.maxFiles) break;
+    if (files.length > 0 && c.gapCut > 0 && r.score < c.gapCut * prev) break;
     files.push(r);
     prev = r.score;
   }
 
-  // dedupe + cap symbols
   const symByKey = new Map<string, MatchedSymbol>();
   for (const s of matchedSymbols) {
     const key = `${s.name}@${s.file}`;
@@ -305,9 +284,9 @@ export function rankFiles(
   }
   const symbols = [...symByKey.values()]
     .sort((a, b) => b.strength - a.strength || a.name.localeCompare(b.name))
-    .slice(0, MAX_SYMBOLS);
+    .slice(0, c.maxSymbols);
 
-  const { confidence, lowConfidenceReason } = assessConfidence(query, files);
+  const { confidence, lowConfidenceReason } = assessConfidence(query, files, c.strong);
   return { files, symbols, confidence, lowConfidenceReason, boostedPaths, suppressedPaths };
 }
 
@@ -346,6 +325,7 @@ function buildReason(fs: FileScore, sources: string[]): string {
 function assessConfidence(
   query: QueryModel,
   files: RankedFile[],
+  strong: number,
 ): { confidence: RankResult['confidence']; lowConfidenceReason: string | null } {
   if (query.groundedTerms.length === 0) {
     return {
@@ -359,6 +339,6 @@ function assessConfidence(
       lowConfidenceReason: 'Fewer than 2 confident files matched; results may be incomplete.',
     };
   }
-  const strong = files.filter((f) => f.score >= STRONG).length;
-  return { confidence: strong >= 2 ? 'high' : 'medium', lowConfidenceReason: null };
+  const strongCount = files.filter((f) => f.score >= strong).length;
+  return { confidence: strongCount >= 2 ? 'high' : 'medium', lowConfidenceReason: null };
 }

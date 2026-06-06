@@ -33,7 +33,9 @@
     "eval:ab": "tsx src/eval/ab/run.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "bench:diagnose": "tsx src/eval/bench/diagnose.ts"
+    "bench:diagnose": "tsx src/eval/bench/diagnose.ts",
+    "bench:ablate": "tsx src/eval/bench/ablate.ts",
+    "bench:ablate-synth": "tsx src/eval/bench/ablate-synth.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

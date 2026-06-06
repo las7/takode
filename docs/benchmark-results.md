@@ -6,42 +6,42 @@ Repos: 7 · items: 40
 
 ## Headline
 
-- On realistic prompts takode beats grep on every aggregate metric: **edit-recall@5 52% vs 33% (+19pp)**, MRR 0.61 vs 0.45 (+0.16), precision@5 +10pp, and **no extra noise** (6% vs 5%).
+- On realistic prompts takode beats grep on every aggregate metric: **edit-recall@5 55% vs 33% (+22pp)**, MRR 0.69 vs 0.45 (+0.24), precision@5 +11pp, and **no extra noise** (7% vs 5%).
 - The gap is largest on **literal-token** and **vague** prompts (see below): grep cannot word-match camelCase identifiers, while takode resolves them via its symbol signal.
-- **The split is the story:** single-package +29pp vs monorepo +13pp. Single-package is takode's validated wedge (held-out: docs/benchmark-val-results.md); multi-package monorepos with many co-equal packages are the weak spot — see roadmap.
+- **The split is the story:** single-package +29pp vs monorepo +18pp. Single-package is takode's validated wedge (held-out: docs/benchmark-val-results.md); multi-package monorepos with many co-equal packages are the weak spot — see roadmap.
 
 ## Overall (takode | grep)
 
 | metric | takode | grep | delta |
 |---|---|---|---|
-| edit-recall@5 | 52% | 33% | +19pp |
-| context-recall@5 | 33% | 22% | +11pp |
-| MRR | 0.61 | 0.45 | +0.16 |
-| precision@5 | 28% | 18% | +10pp |
-| noise@5 (lower better) | 6% | 5% | +1pp |
+| edit-recall@5 | 55% | 33% | +22pp |
+| context-recall@5 | 34% | 22% | +12pp |
+| MRR | 0.69 | 0.45 | +0.24 |
+| precision@5 | 30% | 18% | +11pp |
+| noise@5 (lower better) | 7% | 5% | +2pp |
 
 ## By prompt style — edit-recall@5 / MRR (takode | grep)
 
 | prompt style | n | edit-recall@5 | MRR |
 |---|---|---|---|
-| descriptive | 26 | 48% \| 33% (+15pp) | 0.52 \| 0.49 |
-| literal-token | 7 | 63% \| 35% (+28pp) | 0.90 \| 0.56 |
-| vague | 7 | 57% \| 31% (+26pp) | 0.66 \| 0.20 |
+| descriptive | 26 | 49% \| 33% (+16pp) | 0.64 \| 0.49 |
+| literal-token | 7 | 62% \| 35% (+26pp) | 0.89 \| 0.56 |
+| vague | 7 | 69% \| 31% (+38pp) | 0.70 \| 0.20 |
 
 ## By task type — edit-recall@5 / MRR (takode | grep)
 
 | task type | n | edit-recall@5 | MRR |
 |---|---|---|---|
-| bugfix | 16 | 52% \| 38% (+14pp) | 0.50 \| 0.54 |
-| feature | 16 | 55% \| 34% (+21pp) | 0.69 \| 0.39 |
-| refactor | 8 | 47% \| 21% (+26pp) | 0.67 \| 0.41 |
+| bugfix | 16 | 49% \| 38% (+10pp) | 0.58 \| 0.54 |
+| feature | 16 | 59% \| 34% (+25pp) | 0.73 \| 0.39 |
+| refactor | 8 | 59% \| 21% (+39pp) | 0.83 \| 0.41 |
 
 ## By repo shape — edit-recall@5 / MRR (takode | grep)
 
 | repo shape | n | edit-recall@5 | MRR |
 |---|---|---|---|
-| monorepo | 24 | 46% \| 33% (+13pp) | 0.56 \| 0.46 |
-| single-package | 16 | 61% \| 32% (+29pp) | 0.68 \| 0.43 |
+| monorepo | 24 | 51% \| 33% (+18pp) | 0.66 \| 0.46 |
+| single-package | 16 | 61% \| 32% (+29pp) | 0.74 \| 0.43 |
 
 ## Confidence calibration
 
@@ -51,13 +51,13 @@ takode answered **100%** of these items with medium/high confidence. Honest read
 
 | repo | items | edit-recall@5 | MRR |
 |---|---|---|---|
-| got | 6 | 72% \| 65% | 0.62 \| 0.83 |
+| got | 6 | 63% \| 65% | 0.69 \| 0.83 |
 | hono | 6 | 53% \| 8% | 0.69 \| 0.07 |
-| pinia | 6 | 74% \| 54% | 0.76 \| 0.75 |
-| query | 6 | 23% \| 0% | 0.31 \| 0.07 |
-| trpc | 6 | 21% \| 40% | 0.33 \| 0.64 |
-| zod | 6 | 68% \| 39% | 0.85 \| 0.39 |
-| zustand | 4 | 56% \| 19% | 0.75 \| 0.37 |
+| pinia | 6 | 72% \| 54% | 0.87 \| 0.75 |
+| query | 6 | 23% \| 0% | 0.52 \| 0.07 |
+| trpc | 6 | 36% \| 40% | 0.42 \| 0.64 |
+| zod | 6 | 73% \| 39% | 0.83 \| 0.39 |
+| zustand | 4 | 69% \| 19% | 0.88 \| 0.37 |
 
 ## Roadmap signal
 

@@ -56,14 +56,14 @@ lenses, strongest first:
   Descriptive agent prompts authored from real changes **blind to takode** (no file
   paths leaked), ground truth split into **must-edit** vs **useful context**. The
   decisive result is **held-out validation** on 6 *unseen* repos: on **single-package**
-  repos takode beats grep by **+21pp edit-recall@5** — the advantage **generalizes**.
-  On **multi-package monorepos** it does **not** yet (≈ −8pp held-out): the dev-set
-  monorepo gains were partly overfit, and validation caught it (a package-inference
-  heuristic that won on the dev set mis-fired on unseen monorepos). Inference is now
-  conservative + boost-only (does no harm); monorepo support is explicit future work.
-  The dev set (7 repos) shows +19pp overall, but **the validated claim is
-  single-package**. Full story incl. the overfitting:
-  **[docs/benchmark-results.md](docs/benchmark-results.md)** +
+  repos takode beats grep by **+23pp edit-recall@5** — the advantage **generalizes**.
+  On **multi-package monorepos** it's roughly at parity (≈ −4pp held-out): the dev-set
+  monorepo gains were partly overfit, and validation caught it. Overall held-out
+  **+9pp**; dev **+22pp**. Every ranking lever is **ablation-justified** — each one's
+  contribution is measured, and a net-negative `exactBonus` was cut and the cut
+  re-validated on held-out (it improved both dev and unseen repos). The validated
+  claim is single-package; broad-monorepo support is explicit future work. Full story
+  incl. the overfitting + ablation: **[docs/benchmark-results.md](docs/benchmark-results.md)** +
   **[docs/benchmark-val-results.md](docs/benchmark-val-results.md)**.
 - **Commit-replay regression suite** (`npm run eval:repo` / `eval:synth`) — broad,
   noisy, cheap, anti-overfit. Replays 81 real commits at pre-change state; terse commit

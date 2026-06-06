@@ -64,7 +64,6 @@ function agg(rows: Row[]): Agg {
 const overall = agg(all);
 const mono = agg(all.filter((r) => r.repo_shape === 'monorepo'));
 const single = agg(all.filter((r) => r.repo_shape === 'single-package'));
-const worst = [...reports].sort((a, b) => agg(a.rows).tEdit - agg(b.rows).tEdit)[0];
 
 const lines: string[] = [];
 lines.push('# takode — realistic-prompt benchmark results\n');

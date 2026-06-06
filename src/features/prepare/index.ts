@@ -2,6 +2,7 @@ import type { RuntimeContext } from '../../context/RuntimeContext.js';
 import type { RepoIndex } from '../../repo/index.js';
 import { buildQueryModel, splitIdentifier, type QueryModel } from './query.js';
 import { rankFiles, type RankResult, type RankScope } from './rank.js';
+import { DEFAULT_RANK_CONFIG, type RankConfig } from './weights.js';
 import { detectConventions, type Convention } from './conventions.js';
 import { inferTargetPackage } from './workspaceScope.js';
 import { packageOf } from '../../repo/workspace.js';
@@ -55,7 +56,11 @@ export interface PrepareResult {
  * deterministic, multi-signal, EXPLAINED ranking that beats grep. The make-or-break
  * tool: it must be focused and non-obvious, not a match dump.
  */
-export async function prepareTask(ctx: RuntimeContext, task: string): Promise<PrepareResult> {
+export async function prepareTask(
+  ctx: RuntimeContext,
+  task: string,
+  config: RankConfig = DEFAULT_RANK_CONFIG,
+): Promise<PrepareResult> {
   const { index, root } = ctx;
   const query = buildQueryModel(task, index);
   const allRel = index.allFiles().map((f) => f.path);
@@ -75,7 +80,7 @@ export async function prepareTask(ctx: RuntimeContext, task: string): Promise<Pr
       }
     : undefined;
 
-  const rank = rankFiles(index, query, lexHits, scope);
+  const rank = rankFiles(index, query, lexHits, scope, config);
   const conventions = detectConventions(index, query, rank);
   const tests = pickTests(index, rank.files.map((f) => f.path), query);
   const validation = buildValidation(ctx, tests);
