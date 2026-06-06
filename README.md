@@ -73,9 +73,16 @@ lenses, strongest first:
   noisy, cheap, anti-overfit. Replays 81 real commits at pre-change state; terse commit
   subjects are weak task proxies, so takode is ~at parity here (+6pp on confident cases).
   Kept as a regression guard, not the product claim: **[docs/eval-results.md](docs/eval-results.md)**.
-- **Synthetic gate** (`npm run eval`): a fast deterministic CI check — recall@5 **1.00
-  vs grep 0.33**. **Live A/B** (operator-driven, `npm run eval:ab`): the same agent with
-  vs without takode on real tasks — [docs/ab-eval.md](docs/ab-eval.md).
+- **Real agent A/B** (the honest, end-to-end test): an agent doing real tasks with
+  takode vs with **just grep** (both have shell). On 10 tasks, orientation **recall is
+  tied** (0.84 vs 0.88) — a capable agent greps well, so grep is a strong floor. takode's
+  measured edge is modest: cleaner sets (+7pp precision) and ~14% fewer files opened. The
+  ranking benchmark above (+22pp) measured *ranking vs ranking*; agent-vs-agent closes
+  most of that. takode's value likely concentrates in the during/after loop, the team
+  layer, and weaker agents / larger repos — not orientation for strong agents. Full read +
+  caveats: **[docs/agent-ab-results.md](docs/agent-ab-results.md)**.
+- **Synthetic gate** (`npm run eval`): a fast deterministic CI check — recall@5 1.00 vs
+  grep 0.33. **Operator A/B template** (`npm run eval:ab`): [docs/ab-eval.md](docs/ab-eval.md).
 
 ## Status
 
