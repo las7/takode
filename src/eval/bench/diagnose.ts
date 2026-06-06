@@ -23,7 +23,8 @@ const repoName = flag('--repo') ?? path.basename(repoDir);
 const missesOnly = process.argv.includes('--misses');
 const print = (s: string): void => void process.stdout.write(s + '\n');
 
-const bench = JSON.parse(await fs.readFile('src/eval/bench/benchmark.json', 'utf8')) as Benchmark;
+const benchPath = flag('--bench') ?? 'src/eval/bench/benchmark.json';
+const bench = JSON.parse(await fs.readFile(benchPath, 'utf8')) as Benchmark;
 const items = bench.items.filter((i) => i.repo === repoName);
 const original = (await exec('git', ['-C', repoDir, 'rev-parse', 'HEAD'])).stdout.trim();
 
