@@ -32,7 +32,8 @@
     "bench:synth": "tsx src/eval/bench/synth.ts",
     "eval:ab": "tsx src/eval/ab/run.ts",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "bench:diagnose": "tsx src/eval/bench/diagnose.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

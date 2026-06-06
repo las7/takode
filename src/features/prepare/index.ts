@@ -62,8 +62,15 @@ export async function prepareTask(ctx: RuntimeContext, task: string): Promise<Pr
   const lexHits = await lexicalSearch(root, query.entityTerms, allRel);
 
   // Package-aware ranking for monorepos: infer the target package from the prompt.
+  // Include adjacent-word COMPOUNDS so a multi-word package name ("vue query" →
+  // "vue-query") matches its unique dir token instead of tying with siblings.
+  const words = task.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 2);
   const promptTokens = new Set<string>(query.entityTerms);
-  for (const w of task.toLowerCase().split(/[^a-z0-9]+/)) if (w.length >= 3) promptTokens.add(w);
+  for (const w of words) if (w.length >= 3) promptTokens.add(w);
+  for (let i = 0; i + 1 < words.length; i++) {
+    promptTokens.add(`${words[i]}-${words[i + 1]}`);
+    promptTokens.add(`${words[i]}${words[i + 1]}`);
+  }
   const target = inferTargetPackage(ctx.workspace.packages, promptTokens);
   const scope: RankScope | undefined = target
     ? {

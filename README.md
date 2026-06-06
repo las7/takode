@@ -55,8 +55,8 @@ lenses, strongest first:
 - **Realistic-prompt benchmark** (`npm run bench:run` / `bench:synth`) — the headline.
   40 descriptive agent prompts authored from real changes **blind to takode** (no file
   paths leaked), across 7 repos, with ground truth split into **must-edit** vs **useful
-  context**. takode beats a grep baseline on every metric: **edit-recall@5 55% vs 33%
-  (+22pp)**, **MRR 0.60 vs 0.45**, precision +12pp. The gap widens on literal-token
+  context**. takode beats a grep baseline on every metric: **edit-recall@5 56% vs 33%
+  (+23pp)**, **MRR 0.61 vs 0.45**, precision +12pp. The gap widens on literal-token
   (+31pp) and vague (+31pp) prompts (grep can't word-match camelCase identifiers).
   **Workspace-package scoping** makes ranking monorepo-aware (infer the target package
   from the prompt, boost in-package files) — it took the worst monorepo case from 0.04

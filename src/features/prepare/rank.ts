@@ -41,6 +41,7 @@ const EXACT_BONUS = 0.15; // an exact hit on a derived symbol name is the strong
 const AGREEMENT_CAP = 2; // diminishing returns past 3 agreeing sources
 const PKG_BOOST = 0.2; // lift files in the inferred target package
 const PKG_PENALTY = 0.12; // mildly down-rank files in other packages (never exact matches)
+const MIN_BOOST_BASE = 0.05; // don't boost a near-zero in-package candidate (noise guard)
 const HUB_THRESHOLD = 25;
 const STRONG = 0.45;
 const FLOOR = 0.2;
@@ -266,13 +267,16 @@ export function rankFiles(
     }
 
     // Package-aware boost (monorepos): lift the target package, mildly down-rank
-    // other packages — but never penalize a genuine exact symbol match elsewhere.
+    // other packages — but never penalize a genuine exact symbol match elsewhere,
+    // and never *rescue* a near-zero in-package candidate just for being in-package
+    // (guardrail against boosting distractors into the top-5).
     if (scope) {
       const pdir = scope.packageDir(fs.file.path);
-      if (pdir === scope.targetDir) {
+      const primarySignal = W.sym * fs.symScore + W.path * fs.pathScore + W.lex * fs.lexDensity;
+      if (pdir === scope.targetDir && primarySignal >= MIN_BOOST_BASE) {
         score += PKG_BOOST * scope.confidence;
         boostedPaths.push(fs.file.path);
-      } else if (pdir !== undefined && !fs.exactMatch) {
+      } else if (pdir !== undefined && pdir !== scope.targetDir && !fs.exactMatch) {
         score -= PKG_PENALTY * scope.confidence;
         suppressedPaths.push(fs.file.path);
       }

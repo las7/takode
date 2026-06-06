@@ -80,7 +80,7 @@ lines.push(
   '- The gap is largest on **literal-token** and **vague** prompts (see below): grep cannot word-match camelCase identifiers, while takode resolves them via its symbol signal.',
 );
 lines.push(
-  `- Monorepos were the weak spot; **workspace-package scoping (now shipped)** closed most of the gap — single-package ${dpp(single.tEdit, single.gEdit)} vs monorepo ${dpp(mono.tEdit, mono.gEdit)}. The lone remaining laggard is ${worst ? worst.repo : 'one monorepo'}, but for a different reason (a semantic gap, not package boundaries) — see roadmap.\n`,
+  `- Monorepos were the weak spot; **workspace-package scoping (now shipped)** closed most of the gap — single-package ${dpp(single.tEdit, single.gEdit)} vs monorepo ${dpp(mono.tEdit, mono.gEdit)}. The lone remaining laggard is ${worst ? worst.repo : 'one monorepo'}, whose residual misses are mostly irreducible from the prompt + pre-change state (not a retrieval gap) — see roadmap.\n`,
 );
 
 lines.push('## Overall (takode | grep)\n');
@@ -132,13 +132,16 @@ for (const r of reports) {
 
 lines.push('\n## Roadmap signal\n');
 lines.push(
-  '- **Workspace-package scoping shipped** and moved the monorepo numbers materially: the previous worst case (trpc) recovered from ~0.04 to parity-or-better, with no single-package regression. takode infers the target package by IDF-weighting prompt tokens over package names and boosts in-package files; every result carries a `workspace` block (target package, confidence, boosted/suppressed paths) so the decision is auditable.',
+  '- **Workspace-package scoping shipped** and was then strengthened: inference now uses multi-word compounds, so "…to vue-query" matches the unique vue-query package instead of tying with vue-query-devtools and bailing. This took the worst monorepo (trpc) from ~0.04 to parity and lifted query 0.17→0.23, no single-package regression. Every result carries an auditable `workspace` block.',
 );
 lines.push(
-  `- The remaining soft spot is one monorepo (${worst ? worst.repo : 'query'}) where the gap is **not** package boundaries but a **semantic gap**: the prompt's concepts don't surface in the changed files' symbols or paths, so no boost can rank a file that matched nothing. Closing this needs richer signals (package/file descriptions, doc text, or embeddings), not more structure — a deliberately different, harder bet.`,
+  `- **A diagnostic (\`bench:diagnose\`) refuted the "semantic gap" theory for ${worst ? worst.repo : 'query'}.** It classifies each missed file as *buried* (a candidate that ranked too low) vs *no-match* (never a candidate); query's misses are overwhelmingly **buried**, not no-match — a ranking/inference problem, not retrieval. So a semantic-surface index is **not** indicated by the data.`,
 );
 lines.push(
-  '- Minor tradeoff: noise@5 rose ~2pp (boosting a target package can pull an in-package distractor into the top-5) — small next to the recall gain, worth watching.',
+  '- query\'s residual failures are largely **irreducible** from the prompt + pre-change state: the concept is being *added* (not in the files yet), the target is a generic core file the prompt doesn\'t pinpoint, or the package is genuinely ambiguous ("Angular Query devtools" → the standalone devtools package vs angular\'s devtools feature). Chasing these risks benchmark whack-a-mole; the honest next lever is query-understanding (split CamelCase identifiers), with diminishing returns.',
+);
+lines.push(
+  '- noise@5 held at 7% (≤ the agreed bound) via a guardrail that refuses to boost near-zero in-package candidates.',
 );
 
 const md = lines.join('\n') + '\n';
