@@ -14,8 +14,12 @@ It exposes three high-leverage MCP tools around the three moments of a change:
 | Tool | When | Answers |
 |---|---|---|
 | `prepare_task(task)` | before editing | which files, symbols, tests, and conventions matter — explained, not a grep dump |
+| `search(query)` | anytime | grep, **subsumed** — every hit annotated with its enclosing symbol, file role (test/source), and package |
+| `impact_of(file\|symbol)` | before changing a signature | the **precise** call sites (real references, not text) + the tests guarding them |
 | `inspect_change()` | during / after editing | what changed, the blast radius, and the **new** TypeScript errors vs a baseline |
 | `validate_change()` | before finishing | the **scoped** commands to run (typecheck / tests / lint), with reasons |
+
+takode **includes** grep rather than competing with it: `search` is the lexical floor every agent already has, enriched with structure grep can't see. The other tools go beyond it.
 
 v0 goes **deep on TypeScript** (in-process compiler API) and is **polyglot by
 design**: a tree-sitter structural spine means `prepare_task` already works on other
