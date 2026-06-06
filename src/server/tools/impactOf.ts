@@ -21,7 +21,7 @@ export function registerImpactOf(server: McpServer, ctx: RuntimeContext): void {
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
     async ({ file, symbol }) => {
-      const result = impactOf(ctx, { file, symbol });
+      const result = await impactOf(ctx, { file, symbol });
       return toolResult(renderImpact(result), result);
     },
   );
@@ -32,10 +32,16 @@ export function renderImpact(r: ImpactResult): string {
   if (r.target) {
     lines.push(`Tracing: ${r.target.symbols.join(', ')} (defined in ${r.target.file})`, '');
   }
-  const nonTest = r.impactedFiles.filter((f) => !f.isTest);
-  if (nonTest.length > 0) {
-    lines.push('### Call sites (update these)');
-    for (const f of nonTest) lines.push(`- ${f.path} — ${f.refCount} ref(s) to ${f.viaSymbols.join(', ')}`);
+  const precise = r.impactedFiles.filter((f) => !f.isTest && f.precise);
+  const textual = r.impactedFiles.filter((f) => !f.isTest && !f.precise);
+  if (precise.length > 0) {
+    lines.push('### Call sites — precise (update these)');
+    for (const f of precise) lines.push(`- ${f.path} — ${f.refCount} ref(s) to ${f.viaSymbols.join(', ')}`);
+    lines.push('');
+  }
+  if (textual.length > 0) {
+    lines.push('### Also mentions (textual — verify)');
+    for (const f of textual) lines.push(`- ${f.path} — mentions ${f.viaSymbols.join(', ')}`);
     lines.push('');
   }
   if (r.tests.length > 0) {

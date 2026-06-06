@@ -74,8 +74,9 @@ for (const item of items) {
     if (gt.size === 0) continue;
 
     // takode: precise references
+    const impactResult = await impactOf(ctx, { file: seed });
     const impacted = new Set(
-      impactOf(ctx, { file: seed }).impactedFiles.filter((f) => !f.isTest).map((f) => f.path),
+      impactResult.impactedFiles.filter((f) => !f.isTest && f.precise).map((f) => f.path),
     );
 
     // grep: word-boundary search of the seed's exported symbol names

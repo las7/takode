@@ -26,18 +26,19 @@ afterAll(async () => {
 });
 
 describe('impact_of (precise call sites)', () => {
-  it('finds the call site of a changed file and excludes unrelated files', async () => {
+  it('finds the call site of a changed file (precise) and excludes unrelated files', async () => {
     const ctx = await buildContext(dir);
-    const byFile = impactOf(ctx, { file: 'a.ts' });
-    const paths = byFile.impactedFiles.map((f) => f.path);
-    expect(paths).toContain('b.ts');
-    expect(paths).not.toContain('c.ts');
-    expect(byFile.impactedFiles.find((f) => f.path === 'b.ts')?.viaSymbols).toContain('addOne');
+    const byFile = await impactOf(ctx, { file: 'a.ts' });
+    const b = byFile.impactedFiles.find((f) => f.path === 'b.ts');
+    expect(b).toBeDefined();
+    expect(b?.precise).toBe(true); // found via real references, not just text
+    expect(b?.viaSymbols).toContain('addOne');
+    expect(byFile.impactedFiles.map((f) => f.path)).not.toContain('c.ts');
   });
 
   it('traces a single symbol to its callers', async () => {
     const ctx = await buildContext(dir);
-    const bySym = impactOf(ctx, { symbol: 'addOne' });
+    const bySym = await impactOf(ctx, { symbol: 'addOne' });
     expect(bySym.target?.file).toBe('a.ts');
     expect(bySym.impactedFiles.map((f) => f.path)).toContain('b.ts');
   });
