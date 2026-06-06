@@ -41,11 +41,53 @@ Subagents act as the agents-under-test.
 - takode tools were invoked as one-shot subprocesses (each counts as a tool call);
   a persistent MCP integration wouldn't change the count but would be faster.
 
-## Implication
+## Implication (orientation)
 
 For a *strong* agent doing *orientation*, takode is a marginal improvement, not a
-wedge. takode's value proposition should be re-centered on where it plausibly does
-more: (a) the during/after loop (new-errors-only inspection, scoped validation),
-(b) the team-authoritative context layer (no grep/LSP equivalent), and (c) weaker
-agents / larger or unfamiliar repos — none of which this orientation A/B tests.
-Those are the next things to measure before any "agents do better with takode" claim.
+wedge. The next thing to test was the during/after loop.
+
+---
+
+# During/after A/B
+
+The scenario where takode's tools *should* win: after a **breaking** multi-file
+change, `impact_of` lists every call site up front (edit once) and `inspect_change`
+shows only the errors you introduced — vs a baseline agent running `tsc` and grep
+itself. Two breaking changes on ky (add a required arg to `HTTPError`; rename
+`TimeoutError`), each done by both arms to a clean typecheck. n=2 — a probe.
+
+| scenario | validation loops (baseline → takode) | both complete & clean |
+|---|---|---|
+| HTTPError required arg | 2 → 2 | yes (same files) |
+| TimeoutError rename | 4 → **6** | yes (same files) |
+
+**takode did not reduce the loop** (tie, then worse), and both arms ended clean
+having edited the same files. A capable agent + `tsc` is a complete, well-used
+oracle for breaking changes.
+
+Worse, takode's semantic tools **misled** — and this exposed two real bugs:
+
+1. **`inspect_change` baseline-scope false positives.** ky's tsconfig includes only
+   `source/`, so the diagnostics baseline is source-scoped. When edits pulled *test*
+   files into the inspection scope, their **pre-existing** errors surfaced as "new"
+   (9 in one scenario, **314** in the other). The agent had to do a manual
+   before/after to confirm the real net-new count was **0**. *Fix: only report
+   diagnostics for files covered by the baseline scope, or recompute the baseline
+   over the expanded scope — never flag pre-existing errors in newly-pulled-in files.*
+2. **`impact_of` misses call sites outside the TS program.** It traces references
+   within the tsconfig's files; ky's tests are excluded, so the test call sites were
+   missed and the agent fell back to **grep**. *Fix: fall back to lexical search for
+   references in files outside the program, or clearly flag incompleteness.*
+
+## Implication (overall)
+
+Across **both** agent A/Bs — orientation and during/after — takode's
+code-intelligence tools are **neutral-to-worse** for a capable agent wielding
+grep + `tsc`, and their semantic outputs have scope bugs that mislead. The honest
+conclusion: *"better code intelligence for strong agents" is not the wedge.*
+
+Where value might still be (still untested): the **team-authoritative context
+layer** (standardized commands / important files / test↔area maps — team *intent*,
+which no grep/LSP/`tsc` provides and no recall metric captures), and **weaker agents
+/ larger-unfamiliar repos** where grep+tsc actually flail. Those — not code
+intelligence — are where to look next, if anywhere.
