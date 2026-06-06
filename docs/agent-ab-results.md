@@ -121,10 +121,49 @@ but "cheap models flail less" (fewer round-trips → cheaper/faster at scale). R
 but narrower — and these tasks may be too easy to expose a correctness gap; harder
 settings (large monorepos, ambiguous tasks) remain untested.
 
-## Net across all four A/Bs
-takode is **not a correctness multiplier** for capable agents (orientation tied,
-during/after tied-to-worse). Its measured wins are (1) **efficiency for cheap
-agents** (−33% tool calls) and (2) the new beyond-grep capability **`recall`**
-(institutional memory — surfaces the precedent PR + files to mirror; demos well,
-outcome-eval still TODO). The wedge is cost/efficiency + stateful repo knowledge +
-the team layer — not out-grepping a smart agent.
+## Net across the orientation runs (interim)
+takode is **not a correctness multiplier** for capable agents. Its measured wins are
+efficiency for cheap agents and `recall`. See the cross-cut below.
+
+---
+
+# Harder-setting A/B (monorepo + weak agent)
+
+Re-ran orientation on **monorepo** tasks (trpc, query, react-router, tanstack-router,
+vue-core) with **haiku** agents — where grep should finally break down.
+
+| metric | grep | takode | Δ |
+|---|---|---|---|
+| recall | 0.75 | 0.72 | −0.03 |
+| precision | 0.85 | 0.96 | +0.11 |
+| files opened | 6.8 | 5.9 | −0.9 |
+| **tool calls** | **20.7** | **9.6** | **−11.1 (−54%)** |
+
+Even here, **no correctness lift** (recall tied; both lower than single-package,
+confirming the tasks are harder). But the **efficiency win is huge**: a weak agent on
+a big monorepo *flails* with grep (20.7 calls) and takode more than halves it (9.6).
+Precision gap widens too (grep is noisier on big repos).
+
+## The cross-cut (all four orientation A/Bs)
+
+| condition | recall (grep→takode) | tool calls (grep→takode) |
+|---|---|---|
+| strong agent · single-pkg | 0.88 → 0.84 | 6.8 → 8.1 (**+19%**) |
+| weak agent · single-pkg | 0.90 → 0.90 | 17.1 → 11.4 (**−33%**) |
+| weak agent · monorepo | 0.75 → 0.72 | 20.7 → 9.6 (**−54%**) |
+
+Two laws:
+1. **Recall is always tied.** takode never improves *correctness* — any agent tier,
+   any repo shape. Settled across four conditions.
+2. **The efficiency win scales with difficulty.** Strong+easy: takode slightly *adds*
+   calls. Weak+easy: −33%. Weak+hard: −54%. takode's value is **drag reduction**, and
+   it grows precisely where drag is worst — cheap models on large/unfamiliar repos.
+
+## Final verdict
+takode is an **efficiency multiplier, not a correctness multiplier.** It doesn't make
+agents find better answers; it makes them reach the same answer with far fewer
+round-trips — most when the agent is cheap and the repo is large. That *is* the
+original "agent drag" thesis, quantified. Survivors of every eval: **(1) efficiency at
+scale** (−33%→−54% tool calls), **(2) the team layer** (committed non-derivable
+intent, 0/6→6/6 — see team-layer-results.md), **(3) `recall`** (institutional memory;
+outcome-eval pending). NOT a way to make a smart agent smarter.
