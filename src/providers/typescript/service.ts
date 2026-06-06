@@ -96,6 +96,32 @@ export class TsService {
     return this.getDiagnostics(this.fileNames);
   }
 
+  /**
+   * Files (absolute) that reference a top-level symbol declared in `absFile`, with
+   * per-file reference counts. Uses the LanguageService — precise (handles aliased
+   * imports, re-exports, same-name disambiguation) where grep is not.
+   */
+  findReferences(absFile: string, symbolName: string): { file: string; count: number }[] {
+    if (!this.available) return [];
+    const svc = this.ensure();
+    const sf = svc.getProgram()?.getSourceFile(absFile);
+    if (!sf) return [];
+    const pos = declNamePos(sf, symbolName);
+    if (pos === undefined) return [];
+    let refs: readonly ts.ReferenceEntry[] | undefined;
+    try {
+      refs = svc.getReferencesAtPosition(absFile, pos);
+    } catch {
+      return [];
+    }
+    const byFile = new Map<string, number>();
+    for (const r of refs ?? []) {
+      if (r.fileName.includes('/node_modules/')) continue;
+      byFile.set(r.fileName, (byFile.get(r.fileName) ?? 0) + 1);
+    }
+    return [...byFile].map(([file, count]) => ({ file, count }));
+  }
+
   /** Diagnostics for a scoped set of absolute file paths. */
   getDiagnostics(absFiles: string[]): Diag[] {
     if (!this.available) return [];
@@ -110,6 +136,29 @@ export class TsService {
     }
     return out;
   }
+}
+
+/** Position of a top-level declaration's name identifier, for reference lookup. */
+function declNamePos(sf: ts.SourceFile, name: string): number | undefined {
+  let pos: number | undefined;
+  sf.forEachChild((node) => {
+    if (pos !== undefined) return;
+    if (
+      (ts.isFunctionDeclaration(node) ||
+        ts.isClassDeclaration(node) ||
+        ts.isInterfaceDeclaration(node) ||
+        ts.isTypeAliasDeclaration(node) ||
+        ts.isEnumDeclaration(node)) &&
+      node.name?.text === name
+    ) {
+      pos = node.name.getStart(sf);
+    } else if (ts.isVariableStatement(node)) {
+      for (const d of node.declarationList.declarations) {
+        if (ts.isIdentifier(d.name) && d.name.text === name) pos = d.name.getStart(sf);
+      }
+    }
+  });
+  return pos;
 }
 
 function toDiag(d: ts.Diagnostic, isSyntactic: boolean): Diag {
