@@ -52,16 +52,19 @@ agent ──MCP(stdio)──► takode runtime ──► RepoIndex (files/import
 takode is built to be measured — honestly, including where it falls short. Three
 lenses, strongest first:
 
-- **Realistic-prompt benchmark** (`npm run bench:run` / `bench:synth`) — the headline.
-  40 descriptive agent prompts authored from real changes **blind to takode** (no file
-  paths leaked), across 7 repos, with ground truth split into **must-edit** vs **useful
-  context**. takode beats a grep baseline on every metric: **edit-recall@5 56% vs 33%
-  (+23pp)**, **MRR 0.61 vs 0.45**, precision +12pp. The gap widens on literal-token
-  (+31pp) and vague (+31pp) prompts (grep can't word-match camelCase identifiers).
-  **Workspace-package scoping** makes ranking monorepo-aware (infer the target package
-  from the prompt, boost in-package files) — it took the worst monorepo case from 0.04
-  to parity with no single-package regression. Full breakdown:
-  **[docs/benchmark-results.md](docs/benchmark-results.md)**.
+- **Realistic-prompt benchmark + held-out validation** — the honest headline.
+  Descriptive agent prompts authored from real changes **blind to takode** (no file
+  paths leaked), ground truth split into **must-edit** vs **useful context**. The
+  decisive result is **held-out validation** on 6 *unseen* repos: on **single-package**
+  repos takode beats grep by **+21pp edit-recall@5** — the advantage **generalizes**.
+  On **multi-package monorepos** it does **not** yet (≈ −8pp held-out): the dev-set
+  monorepo gains were partly overfit, and validation caught it (a package-inference
+  heuristic that won on the dev set mis-fired on unseen monorepos). Inference is now
+  conservative + boost-only (does no harm); monorepo support is explicit future work.
+  The dev set (7 repos) shows +19pp overall, but **the validated claim is
+  single-package**. Full story incl. the overfitting:
+  **[docs/benchmark-results.md](docs/benchmark-results.md)** +
+  **[docs/benchmark-val-results.md](docs/benchmark-val-results.md)**.
 - **Commit-replay regression suite** (`npm run eval:repo` / `eval:synth`) — broad,
   noisy, cheap, anti-overfit. Replays 81 real commits at pre-change state; terse commit
   subjects are weak task proxies, so takode is ~at parity here (+6pp on confident cases).

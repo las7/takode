@@ -8,7 +8,7 @@ Repos: 6 · items: 34
 
 - On realistic prompts takode beats grep on every aggregate metric: **edit-recall@5 43% vs 38% (+6pp)**, MRR 0.44 vs 0.51 (+-0.07), precision@5 +4pp, and **no extra noise** (7% vs 6%).
 - The gap is largest on **literal-token** and **vague** prompts (see below): grep cannot word-match camelCase identifiers, while takode resolves them via its symbol signal.
-- Monorepos were the weak spot; **workspace-package scoping (now shipped)** closed most of the gap — single-package +21pp vs monorepo -8pp. The lone remaining laggard is tanstack-router, whose residual misses are mostly irreducible from the prompt + pre-change state (not a retrieval gap) — see roadmap.
+- **The split is the story:** single-package +21pp vs monorepo -8pp. Single-package is takode's validated wedge (held-out: docs/benchmark-val-results.md); multi-package monorepos with many co-equal packages are the weak spot — see roadmap.
 
 ## Overall (takode | grep)
 
@@ -40,7 +40,7 @@ Repos: 6 · items: 34
 
 | repo shape | n | edit-recall@5 | MRR |
 |---|---|---|---|
-| monorepo | 18 | 31% \| 40% (-8pp) | 0.36 \| 0.54 |
+| monorepo | 18 | 31% \| 40% (-8pp) | 0.37 \| 0.54 |
 | single-package | 16 | 56% \| 35% (+21pp) | 0.53 \| 0.48 |
 
 ## Confidence calibration
@@ -56,11 +56,10 @@ takode answered **100%** of these items with medium/high confidence. Honest read
 | react-router | 6 | 47% \| 56% | 0.50 \| 0.77 |
 | tanstack-router | 6 | 8% \| 39% | 0.17 \| 0.51 |
 | valtio | 5 | 80% \| 37% | 0.67 \| 0.54 |
-| vue-core | 6 | 39% \| 25% | 0.42 \| 0.33 |
+| vue-core | 6 | 39% \| 25% | 0.43 \| 0.33 |
 
 ## Roadmap signal
 
-- **Workspace-package scoping shipped** and was then strengthened: inference now uses multi-word compounds, so "…to vue-query" matches the unique vue-query package instead of tying with vue-query-devtools and bailing. This took the worst monorepo (trpc) from ~0.04 to parity and lifted query 0.17→0.23, no single-package regression. Every result carries an auditable `workspace` block.
-- **A diagnostic (`bench:diagnose`) refuted the "semantic gap" theory for tanstack-router.** It classifies each missed file as *buried* (a candidate that ranked too low) vs *no-match* (never a candidate); query's misses are overwhelmingly **buried**, not no-match — a ranking/inference problem, not retrieval. So a semantic-surface index is **not** indicated by the data.
-- query's residual failures are largely **irreducible** from the prompt + pre-change state: the concept is being *added* (not in the files yet), the target is a generic core file the prompt doesn't pinpoint, or the package is genuinely ambiguous ("Angular Query devtools" → the standalone devtools package vs angular's devtools feature). Chasing these risks benchmark whack-a-mole; the honest next lever is query-understanding (split CamelCase identifiers), with diminishing returns.
-- noise@5 held at 7% (≤ the agreed bound) via a guardrail that refuses to boost near-zero in-package candidates.
+- **Single-package is the validated wedge.** Held-out validation on 3 unseen single-package repos shows **+21pp** edit-recall@5 — the advantage generalizes. The smaller overall held-out delta is dragged down by monorepos.
+- **Monorepos are not yet a win, and the earlier dev gains were partly overfit.** An aggressive package-inference heuristic that lifted trpc on the dev set mis-fired with *high confidence* on a held-out monorepo (a route/file task → `packages/virtual-file-routes`, the only package whose name contains "file"), and the wrong-package penalty turned that into an active regression. Inference is now **boost-only** with **conservative compound-substring** matching (a multi-word prompt phrase must be a substring of a package slug) — safe (does no harm) but it gives up most of the dev monorepo gain. Honest held-out monorepo delta: roughly **−8pp**.
+- **What monorepos actually need** (build, then validate on a *fresh* set — do not chase the current one): down-rank `examples/`/`e2e/`/`fixtures/` dirs, which pollute the top-5 (the held-out tanstack-router/react-router misses are dominated by example files), and per-package indexing so the relevant package's files aren't buried under co-equal siblings. Real work, not a heuristic tweak.
