@@ -1,0 +1,54 @@
+{
+  "name": "takode",
+  "version": "0.0.1",
+  "description": "An open-source MCP runtime that helps AI coding agents plan and validate multi-file changes in real repos.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "takode": "./dist/index.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx src/cli/index.ts",
+    "start": "node dist/index.js start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "eval": "tsx src/eval/run.ts",
+    "eval:repo": "tsx src/eval/repo/run.ts",
+    "eval:synth": "tsx src/eval/repo/synth.ts",
+    "bench:mine": "tsx src/eval/bench/mine.ts",
+    "bench:assemble": "tsx src/eval/bench/assemble.ts",
+    "bench:run": "tsx src/eval/bench/run.ts",
+    "bench:synth": "tsx src/eval/bench/synth.ts",
+    "eval:ab": "tsx src/eval/ab/run.ts",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "commander": "^14.0.3",
+    "tree-sitter-wasms": "^0.1.13",
+    "web-tree-sitter": "^0.25.10",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.22.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^4.0.0"
+  }
+}

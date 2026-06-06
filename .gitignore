@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# takode runtime state (per-repo index baseline, etc.)
+.takode/
+
+# eval scratch
+eval/.work/
+coverage/

@@ -1,0 +1,1076 @@
+{
+  "description": "Realistic-prompt benchmark: descriptive agent prompts authored from real commits (blind to takode), ground truth split into must-edit vs useful-context. Anchored to real diffs; prompts contain no file paths.",
+  "items": [
+    {
+      "repo": "got",
+      "base_commit": "b03e6f95ebb5fe3c51512fe0190a20385e2f9ee9",
+      "source_commit": "071ea0749d813f34d8458dbc1fb5e3dc66e80890",
+      "prompt": "We're getting spurious ReadError failures when a server sends a response without a Content-Length header and closes the connection to signal the end of the body. A connection-close EOF on such responses is legitimate, so don't treat it as a premature abort or surface a synthetic ECONNRESET as an error when the response actually completed.",
+      "gold_files": {
+        "must_include": [
+          "source/core/index.ts",
+          "source/core/timed-out.ts"
+        ],
+        "useful_context": [
+          "test/gzip.ts",
+          "test/http.ts",
+          "source/core/response.ts",
+          "source/core/errors.ts"
+        ],
+        "not_expected": [
+          "source/core/options.ts",
+          "source/core/diagnostics-channel.ts",
+          "source/core/calculate-retry-delay.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "got",
+      "base_commit": "030dfbb386508646f43d2cd63eb5ab1134cae617",
+      "source_commit": "1c71194fd2f3359831e5b4e44d59895a6a94ea12",
+      "prompt": "Let users throw their own custom Error subclasses from the beforeError hook so a returned error other than the built-in RequestError is respected and propagated instead of being coerced back into the default error type.",
+      "gold_files": {
+        "must_include": [
+          "source/core/index.ts",
+          "source/core/options.ts"
+        ],
+        "useful_context": [
+          "test/hooks.ts",
+          "documentation/9-hooks.md",
+          "source/core/errors.ts",
+          "source/core/response.ts"
+        ],
+        "not_expected": [
+          "source/as-promise/index.ts",
+          "test/error.ts",
+          "source/create.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "got",
+      "base_commit": "388df48648e7c06a17237fa817ec08cef540d7da",
+      "source_commit": "4d5168cc7c58d14d3165f60eed0e4e37eba7965e",
+      "prompt": "When using a request stream with OPTIONS, DELETE, or PATCH and no body, the stream is auto-ended too eagerly, so writing or piping a body afterward throws a write-after-end error. Stop auto-ending the writable request stream for these methods and document that callers should end the stream themselves.",
+      "gold_files": {
+        "must_include": [
+          "source/core/index.ts",
+          "source/types.ts"
+        ],
+        "useful_context": [
+          "test/stream.ts",
+          "documentation/3-streams.md",
+          "source/core/options.ts",
+          "source/core/response.ts"
+        ],
+        "not_expected": [
+          "source/create.ts",
+          "source/index.ts",
+          "source/as-promise/index.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "got",
+      "base_commit": "b933476940ef1d36efdc030b7dadc8a6c60bae3c",
+      "source_commit": "670b2289dd3d0809e699c1cc6e8251faa08307ee",
+      "prompt": "Replace the form-data-encoder dependency with the native FormData global for handling multipart bodies, and drop the now-unused form-data detection and length-measurement helpers.",
+      "gold_files": {
+        "must_include": [
+          "source/as-promise/index.ts",
+          "source/core/index.ts",
+          "source/core/options.ts",
+          "source/core/utils/get-body-size.ts",
+          "source/core/utils/is-form-data.ts"
+        ],
+        "useful_context": [
+          "test/post.ts",
+          "test/headers.ts",
+          "documentation/2-options.md",
+          "source/core/utils/is-client-request.ts"
+        ],
+        "not_expected": [
+          "source/core/utils/options-to-url.ts",
+          "source/core/utils/proxy-events.ts",
+          "source/core/response.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "got",
+      "base_commit": "670b2289dd3d0809e699c1cc6e8251faa08307ee",
+      "source_commit": "c241c6cdd4aa1753c1b905abcd32271852771aa8",
+      "prompt": "Remove the isStream option entirely. Streaming should be selected only through the dedicated stream API rather than via this option, so drop it from the options, the public types, and the request factory.",
+      "gold_files": {
+        "must_include": [
+          "benchmark/index.ts",
+          "source/core/options.ts",
+          "source/create.ts",
+          "source/types.ts"
+        ],
+        "useful_context": [
+          "test/arguments.ts",
+          "test/create.ts",
+          "test/error.ts",
+          "documentation/2-options.md",
+          "documentation/3-streams.md",
+          "source/index.ts"
+        ],
+        "not_expected": [
+          "source/core/index.ts",
+          "source/core/response.ts",
+          "source/as-promise/index.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "got",
+      "base_commit": "3e2a781c8e4f4163ec8dadf4a834b996516dd667",
+      "source_commit": "d83dadd1dfef90b4627a0eb46bc5105849b7e739",
+      "prompt": "Add a copyPipedHeaders option so users can control whether headers (like content-type and content-length) are automatically copied from a piped source stream onto the outgoing request. Default it to the current behavior while allowing it to be disabled.",
+      "gold_files": {
+        "must_include": [
+          "source/core/index.ts",
+          "source/core/options.ts"
+        ],
+        "useful_context": [
+          "test/stream.ts",
+          "documentation/2-options.md",
+          "source/core/response.ts",
+          "source/core/errors.ts"
+        ],
+        "not_expected": [
+          "source/create.ts",
+          "source/types.ts",
+          "source/as-promise/index.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "hono",
+      "base_commit": "bf37828d6df56618bb90649c65c1c4deb2f9bcd6",
+      "source_commit": "16321afd47e1bf8f48d06d9d8a2eae6b607c73ef",
+      "prompt": "We support getConnInfo on some runtimes but not others. Add connection-info support so the client's remote address can be read on the AWS Lambda, Cloudflare Pages, and Netlify adapters, following the same helper contract the existing adapters use.",
+      "gold_files": {
+        "must_include": [
+          "src/adapter/aws-lambda/index.ts",
+          "src/adapter/cloudflare-pages/index.ts",
+          "src/adapter/netlify/mod.ts"
+        ],
+        "useful_context": [
+          "src/helper/conninfo/index.ts",
+          "src/helper/conninfo/types.ts",
+          "src/adapter/aws-lambda/types.ts"
+        ],
+        "not_expected": [
+          "src/adapter/aws-lambda/handler.ts",
+          "src/adapter/cloudflare-pages/handler.ts",
+          "src/adapter/netlify/handler.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "hono",
+      "base_commit": "16c4e3885f51376cb6cbddc80eeae0202cd86234",
+      "source_commit": "26f8c33f23e6151873d165107f2dbcadf1204d15",
+      "prompt": "Across all of the serveStatic runtime adapters, the options object should be optional so that serveStatic() can be called with no arguments and fall back to defaults. Right now callers are forced to pass an options object even though every property in it is already optional.",
+      "gold_files": {
+        "must_include": [
+          "src/adapter/bun/serve-static.ts",
+          "src/adapter/cloudflare-workers/serve-static.ts",
+          "src/adapter/deno/serve-static.ts"
+        ],
+        "useful_context": [
+          "src/middleware/serve-static/index.ts",
+          "src/adapter/cloudflare-workers/serve-static-module.ts"
+        ],
+        "not_expected": [
+          "src/adapter/bun/index.ts",
+          "src/adapter/deno/conninfo.ts",
+          "src/adapter/cloudflare-workers/websocket.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "hono",
+      "base_commit": "e87c770467860eac33305a667e7578072b3812fc",
+      "source_commit": "44bb7bb08ab0c6f52e27e59fc2680713b577f72b",
+      "prompt": "The server-timing middleware is a bit clunky to use when you just want to measure one async call. Add a small helper that makes timing a function easier.",
+      "gold_files": {
+        "must_include": [
+          "src/middleware/timing/index.ts",
+          "src/middleware/timing/timing.ts"
+        ],
+        "useful_context": [
+          "src/middleware/timing/index.test.ts"
+        ],
+        "not_expected": [
+          "src/middleware/serve-static/index.ts",
+          "src/client/client.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "easy",
+      "repo_shape": "single-package",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "hono",
+      "base_commit": "5d4e6aa897f0d41f4ccc21519d4461bbd26b8a24",
+      "source_commit": "d130f76cb105bb57c48ac487943116ae7a32c74e",
+      "prompt": "Improve the typing of the JWT/JWKS allowedAlgorithms option so that callers can pass a readonly `const` array and still get precise type inference instead of it widening to a generic string array.",
+      "gold_files": {
+        "must_include": [
+          "src/utils/jwt/jwt.ts",
+          "src/utils/jwt/types.ts"
+        ],
+        "useful_context": [
+          "src/utils/jwt/jwt.test.ts",
+          "src/utils/jwt/jwa.ts"
+        ],
+        "not_expected": [
+          "src/utils/jwt/jws.ts",
+          "src/utils/jwt/index.ts",
+          "src/utils/jwt/utf8.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "hono",
+      "base_commit": "8bd9dddce20eefe94da7ef9602afc603a8df0f91",
+      "source_commit": "d1722e3e56a9cf0fdac24982c9a55195e093a3f7",
+      "prompt": "Add a PickResponseByStatusCode type to the RPC client so users can narrow a typed response to the shape returned for a specific HTTP status code.",
+      "gold_files": {
+        "must_include": [
+          "src/client/index.ts",
+          "src/client/types.ts"
+        ],
+        "useful_context": [
+          "src/client/client.test.ts",
+          "src/client/client.ts"
+        ],
+        "not_expected": [
+          "src/client/utils.ts",
+          "src/client/fetch-result-please.ts",
+          "src/client/types.test.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "hono",
+      "base_commit": "9f374a55b25c5c644c293bd4ed6ffce016eb3b44",
+      "source_commit": "f82aba8e8ea45d56199e751cee6ea7c067bcd176",
+      "prompt": "Add an option to the css helper's createCssContext that lets users customize the generated class names instead of the default hash-based 'css-1234...' format, so they can produce readable, debug-friendly names. Make sure the customization works for both the server-side and DOM-side contexts, and sanitize/validate whatever name the user-supplied function returns so it can't break CSS output.",
+      "gold_files": {
+        "must_include": [
+          "src/helper/css/common.ts",
+          "src/helper/css/index.ts",
+          "src/jsx/dom/css.ts"
+        ],
+        "useful_context": [
+          "src/helper/css/index.test.tsx",
+          "src/jsx/dom/css.test.tsx",
+          "src/helper/css/common.case.test.tsx"
+        ],
+        "not_expected": [
+          "src/adapter/bun/serve-static.ts",
+          "src/client/types.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "hard",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "pinia",
+      "base_commit": "fc2ec7686a306b75296244732d339a0106e431fe",
+      "source_commit": "0fa633e81864b09d300859a0ed1c10d2a89affa8",
+      "prompt": "Make mapWritableState also accept writable computed getters, not just state. Right now a getter that exposes a setter can't be mapped as a two-way binding; update the typing so writable getters are picked up and their ref values are unwrapped correctly.",
+      "gold_files": {
+        "must_include": [
+          "packages/pinia/src/mapHelpers.ts",
+          "packages/pinia/test-dts/mapHelpers.test-d.ts"
+        ],
+        "useful_context": [
+          "packages/pinia/__tests__/mapHelpers.spec.ts",
+          "packages/pinia/src/types.ts",
+          "packages/pinia/src/store.ts"
+        ],
+        "not_expected": [
+          "packages/pinia/src/storeToRefs.ts",
+          "packages/pinia/src/rootStore.ts",
+          "packages/pinia/test-dts/storeToRefs.test-d.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "pinia",
+      "base_commit": "855510ac122f7e6a96a4e0d3d2f64a0d5ecc3e46",
+      "source_commit": "94f5a63fdc86f17f1dd17ed16534fbdecb8c448f",
+      "prompt": "Allow getters that define a setter to be assigned through the store. Currently writing to a getter is rejected by the types even when the getter is actually writable; fix the store's typing so writable getters can be set.",
+      "gold_files": {
+        "must_include": [
+          "packages/pinia/src/store.ts",
+          "packages/pinia/src/types.ts",
+          "packages/pinia/test-dts/store.test-d.ts"
+        ],
+        "useful_context": [
+          "packages/pinia/__tests__/getters.spec.ts",
+          "packages/pinia/src/storeToRefs.ts",
+          "packages/pinia/src/mapHelpers.ts"
+        ],
+        "not_expected": [
+          "packages/pinia/src/rootStore.ts",
+          "packages/pinia/src/subscriptions.ts",
+          "packages/pinia/test-dts/storeSetup.test-d.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "pinia",
+      "base_commit": "24a76862bc090d44b8a110fc64ab5b1eb735fe1c",
+      "source_commit": "dcc34d262bf03be505770c6ee5fc6a25755523e2",
+      "prompt": "Change how store subscriptions are tracked internally so that registering the exact same subscription callback twice can't add a duplicate entry, and trim the bundle size a little in the process. Switch the backing collection from an array to a structure with set-like semantics.",
+      "gold_files": {
+        "must_include": [
+          "packages/pinia/src/store.ts",
+          "packages/pinia/src/subscriptions.ts"
+        ],
+        "useful_context": [
+          "packages/pinia/__tests__/subscriptions.spec.ts",
+          "packages/pinia/__tests__/onAction.spec.ts",
+          "packages/pinia/src/types.ts"
+        ],
+        "not_expected": [
+          "packages/pinia/src/mapHelpers.ts",
+          "packages/pinia/src/createPinia.ts",
+          "packages/pinia/src/rootStore.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "pinia",
+      "base_commit": "3d238f7ca7e42f872335c78619c9cadd1e9378c4",
+      "source_commit": "e645fc12ea115a2d2cc395ad83e4cc3df350c4ea",
+      "prompt": "In the Nuxt integration, properties marked with skipHydrate should not be serialized into the SSR payload so they don't get sent to the client. Wire up a payload plugin and make the store mark these properties so the payload extraction skips them.",
+      "gold_files": {
+        "must_include": [
+          "packages/nuxt/src/module.ts",
+          "packages/nuxt/src/runtime/plugin.vue3.ts",
+          "packages/pinia/src/index.ts",
+          "packages/pinia/src/store.ts"
+        ],
+        "useful_context": [
+          "packages/nuxt/__tests__/nuxt.spec.ts",
+          "packages/nuxt/playground/nuxt.config.ts",
+          "packages/nuxt/src/runtime/composables.ts"
+        ],
+        "not_expected": [
+          "packages/nuxt/src/runtime/plugin.vue2.ts",
+          "packages/pinia/src/rootStore.ts",
+          "packages/pinia/src/createPinia.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "pinia",
+      "base_commit": "d1858e8c932d89cd2bf9121fe62179795ebb5c5f",
+      "source_commit": "ea14e53fdfc0d0f4cd80d5242572f87714a77e3b",
+      "prompt": "mapWritableState unwrap refs for setup stores",
+      "gold_files": {
+        "must_include": [
+          "packages/pinia/src/mapHelpers.ts",
+          "packages/pinia/src/types.ts",
+          "packages/pinia/test-dts/mapHelpers.test-d.ts"
+        ],
+        "useful_context": [
+          "packages/pinia/src/store.ts",
+          "packages/pinia/test-dts/storeSetup.test-d.ts",
+          "packages/pinia/test-dts/store.test-d.ts"
+        ],
+        "not_expected": [
+          "packages/pinia/src/storeToRefs.ts",
+          "packages/pinia/src/rootStore.ts",
+          "packages/pinia/test-dts/typeHelpers.test-d.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "pinia",
+      "base_commit": "2974e20b77b31e7358cb5026d879fb3e4fe9f46e",
+      "source_commit": "ecc74492c642539ffc7386d57a8f9853437be327",
+      "prompt": "When a store type passed to storeToRefs is a union, the returned refs come out wrong. Make the type distribute over union members so each variant is handled individually.",
+      "gold_files": {
+        "must_include": [
+          "packages/pinia/src/storeToRefs.ts",
+          "packages/pinia/test-dts/store.test-d.ts"
+        ],
+        "useful_context": [
+          "packages/pinia/__tests__/storeToRefs.spec.ts",
+          "packages/pinia/src/types.ts",
+          "packages/pinia/test-dts/storeToRefs.test-d.ts"
+        ],
+        "not_expected": [
+          "packages/pinia/src/mapHelpers.ts",
+          "packages/pinia/src/store.ts",
+          "packages/pinia/src/rootStore.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "query",
+      "base_commit": "48c3975afbefc4b251396e93200fbcc26ca9cc2b",
+      "source_commit": "2bfb12cc44f1d8495106136e4ddacb817135f8f9",
+      "prompt": "Custom TimeoutProvider implementations can legitimately return 0 as a timer ID, but our truthy checks treat 0 as \"no timer\" and skip clearing it, leaving stale timers running and causing unexpected refetches. Fix the timer-clearing logic to check explicitly against undefined instead of relying on truthiness.",
+      "gold_files": {
+        "must_include": [
+          "packages/query-core/src/queryObserver.ts",
+          "packages/query-core/src/removable.ts"
+        ],
+        "useful_context": [
+          "packages/query-core/src/timeoutManager.ts",
+          "packages/query-core/src/__tests__/timeoutManager.test.tsx",
+          "packages/query-core/src/__tests__/queryObserver.test.tsx"
+        ],
+        "not_expected": [
+          "packages/query-core/src/queryCache.ts",
+          "packages/query-core/src/query.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "query",
+      "base_commit": "e631dc3fa17bff71f413246b7a770a730016d346",
+      "source_commit": "3042860e3c8731c94ca4dec0e277e415d0484fce",
+      "prompt": "The devtools sometimes throws when a query row doesn't have the state it expects. Make it handle that missing state gracefully instead of crashing.",
+      "gold_files": {
+        "must_include": [
+          "packages/query-devtools/src/Devtools.tsx",
+          "packages/query-devtools/src/utils.tsx"
+        ],
+        "useful_context": [
+          "packages/query-devtools/src/__tests__/utils.test.ts",
+          "packages/query-devtools/src/Explorer.tsx",
+          "packages/query-devtools/src/constants.ts"
+        ],
+        "not_expected": [
+          "packages/query-devtools/src/DevtoolsComponent.tsx",
+          "packages/query-devtools/src/theme.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "query",
+      "base_commit": "14926b7615c0a8df5f8d765b18910c3676e42f8a",
+      "source_commit": "bf902df59dcc3196cbc4a379c43ee55200c75a0a",
+      "prompt": "Add a theme option to the Angular Query devtools integration so users can configure the devtools color theme (light/dark/system) when wiring up devtools.",
+      "gold_files": {
+        "must_include": [
+          "packages/angular-query-experimental/src/devtools/types.ts",
+          "packages/angular-query-experimental/src/devtools/with-devtools.ts"
+        ],
+        "useful_context": [
+          "packages/angular-query-experimental/src/__tests__/with-devtools.test.ts",
+          "packages/angular-query-experimental/src/devtools/index.ts",
+          "packages/angular-query-experimental/src/devtools/stub.ts"
+        ],
+        "not_expected": [
+          "packages/angular-query-experimental/src/devtools/production/index.ts",
+          "packages/angular-query-experimental/src/__tests__/inject-devtools-panel.test.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "easy",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "query",
+      "base_commit": "5ff4f6936bb66a64267eb4413430f956eecf7248",
+      "source_commit": "d423168f6261a5cb3d353e53b27c8150cc271151",
+      "prompt": "Replace our hand-rolled NoInfer helper with TypeScript's built-in NoInfer. The local trick breaks for generic indexed-access types like DataTypeToEntity[DT], so switch the public NoInfer alias over to the intrinsic one and make sure setQueryData typings still hold across the framework adapters.",
+      "gold_files": {
+        "must_include": [
+          "packages/preact-query/src/useQuery.ts",
+          "packages/query-core/src/queryClient.ts",
+          "packages/query-core/src/types.ts",
+          "packages/react-query/src/useQuery.ts",
+          "packages/vue-query/src/queryClient.ts"
+        ],
+        "useful_context": [
+          "packages/react-query/src/__tests__/useQuery.test-d.tsx",
+          "packages/query-core/src/utils.ts",
+          "packages/query-core/src/index.ts"
+        ],
+        "not_expected": [
+          "packages/query-core/src/queryObserver.ts",
+          "packages/query-core/src/queryCache.ts",
+          "packages/query-core/src/query.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "query",
+      "base_commit": "7cf5923308fb91f3eff0fe952d8c64676e2bdad7",
+      "source_commit": "dc549328642e3d5b7417c0ad070d9fbf38c195a4",
+      "prompt": "Our no-rest-destructuring ESLint rule only flags rest destructuring on the built-in query hooks, but it misses cases where someone destructures the result of a custom hook that wraps useQuery. When TypeScript type information is available, make the rule resolve the return type of the call so it can also catch rest destructuring on these custom query hooks, while leaving the behavior unchanged for untyped projects.",
+      "gold_files": {
+        "must_include": [
+          "packages/eslint-plugin-query/src/rules/no-rest-destructuring/no-rest-destructuring.rule.ts",
+          "packages/eslint-plugin-query/src/rules/no-rest-destructuring/no-rest-destructuring.utils.ts"
+        ],
+        "useful_context": [
+          "packages/eslint-plugin-query/src/__tests__/no-rest-destructuring.test.ts",
+          "docs/eslint/no-rest-destructuring.md",
+          "packages/eslint-plugin-query/src/utils/detect-react-query-imports.ts",
+          "packages/eslint-plugin-query/src/utils/ast-utils.ts"
+        ],
+        "not_expected": [
+          "packages/eslint-plugin-query/src/utils/create-property-order-rule.ts",
+          "packages/eslint-plugin-query/src/utils/sort-data-by-order.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "query",
+      "base_commit": "012d323b9bdeea38ecc5a40e8e78ca0638454da9",
+      "source_commit": "f279ad24887051e81185aff64864a938ff7c139b",
+      "prompt": "Add a mutationOptions helper to vue-query, mirroring the existing queryOptions helper, so users can declare reusable typed mutation options (including support for getters). Export it from the package public API.",
+      "gold_files": {
+        "must_include": [
+          "packages/vue-query/src/index.ts",
+          "packages/vue-query/src/types.ts",
+          "packages/vue-query/src/useMutation.ts"
+        ],
+        "useful_context": [
+          "packages/vue-query/src/queryOptions.ts",
+          "packages/vue-query/src/useMutationState.ts",
+          "docs/framework/vue/reference/queryOptions.md",
+          "docs/framework/vue/reference/useMutation.md"
+        ],
+        "not_expected": [
+          "packages/vue-query/src/infiniteQueryOptions.ts",
+          "packages/vue-query/src/useBaseQuery.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "trpc",
+      "base_commit": "9eeac9fc269c6f0c6c99e3897526bd23b9b69cbf",
+      "source_commit": "7661fc0d3d428535c5b00221c6c5bb3ec429a9c8",
+      "prompt": "Add a streamHeader option to httpBatchStreamLink so callers can configure the header used for streamed batch responses, and have the server honor it when producing the streamed response.",
+      "gold_files": {
+        "must_include": [
+          "packages/client/src/links/httpBatchStreamLink.ts",
+          "packages/client/src/links/internals/httpUtils.ts",
+          "packages/server/src/unstable-core-do-not-import/http/contentType.ts",
+          "packages/server/src/unstable-core-do-not-import/http/resolveResponse.ts"
+        ],
+        "useful_context": [
+          "packages/tests/server/streaming.test.ts",
+          "packages/tests/server/adapters/awsLambda.test.tsx",
+          "www/docs/client/links/httpBatchStreamLink.md",
+          "packages/client/src/links/internals/contentTypes.ts"
+        ],
+        "not_expected": [
+          "packages/client/src/links/internals/createChain.ts",
+          "packages/client/src/links/internals/dedupeLink.ts",
+          "packages/client/src/links/httpBatchLink.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "trpc",
+      "base_commit": "774b244ca97518b86489d7b3c02c5f7b5e0de3ee",
+      "source_commit": "c7360d4eb3c89c336468809a293e5cda4b302d4b",
+      "prompt": "In the TanStack React Query integration, mutation keys should be able to inherit a key prefix configured at the proxy/context level, the same way query options already do. Wire a prefix through to the mutation options so it's used when building the mutation key, while still letting an individual mutation override it.",
+      "gold_files": {
+        "must_include": [
+          "packages/tanstack-react-query/src/internals/createOptionsProxy.ts",
+          "packages/tanstack-react-query/src/internals/mutationOptions.ts"
+        ],
+        "useful_context": [
+          "packages/tanstack-react-query/test/mutationOptions.test.tsx",
+          "packages/tanstack-react-query/src/internals/queryOptions.ts",
+          "packages/tanstack-react-query/src/internals/types.ts",
+          "packages/tanstack-react-query/src/internals/utils.ts"
+        ],
+        "not_expected": [
+          "packages/tanstack-react-query/src/internals/infiniteQueryOptions.ts",
+          "packages/tanstack-react-query/src/internals/subscriptionOptions.ts",
+          "packages/tanstack-react-query/src/internals/Context.tsx"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "trpc",
+      "base_commit": "e971f84240eca55a274e1ad6992d26ece7bcee2e",
+      "source_commit": "c9c211fa557355c2040d67d10da140c0e61c7097",
+      "prompt": "Add a server-side option to cap the number of requests allowed in a single batched HTTP call. When an incoming batch exceeds the configured maximum, reject it with an error instead of processing it.",
+      "gold_files": {
+        "must_include": [
+          "packages/server/src/unstable-core-do-not-import/http/contentType.ts",
+          "packages/server/src/unstable-core-do-not-import/http/resolveResponse.ts",
+          "packages/server/src/unstable-core-do-not-import/http/types.ts"
+        ],
+        "useful_context": [
+          "packages/tests/server/adapters/standalone.test.ts",
+          "www/docs/client/links/httpBatchLink.md",
+          "www/docs/server/context.md",
+          "packages/server/src/unstable-core-do-not-import/http/getHTTPStatusCode.ts"
+        ],
+        "not_expected": [
+          "packages/server/src/unstable-core-do-not-import/http/parseConnectionParams.ts",
+          "packages/server/src/unstable-core-do-not-import/http/contentTypeParsers.ts",
+          "packages/server/src/unstable-core-do-not-import/http/abortError.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "trpc",
+      "base_commit": "d2ea28e14fe0afde553cc5fce177ed7642943731",
+      "source_commit": "d3c4051f03d0ca1f31177cadc10adff21c9048b8",
+      "prompt": "We have helpers to infer the input and output types of queries and mutations, but nothing for subscriptions. Add inference helpers that pull the input and output types out of a subscription procedure (covering both observable and async-iterable implementations) and export them from the public server API.",
+      "gold_files": {
+        "must_include": [
+          "packages/server/src/@trpc/server/index.ts",
+          "packages/server/src/unstable-core-do-not-import/clientish/inference.ts",
+          "packages/server/src/unstable-core-do-not-import/procedure.ts"
+        ],
+        "useful_context": [
+          "packages/tests/server/inferenceHelpers.test.ts",
+          "www/docs/client/vanilla/infer-types.md",
+          "packages/server/src/unstable-core-do-not-import/clientish/inferrable.ts",
+          "packages/server/src/unstable-core-do-not-import/clientish/inference.test.ts"
+        ],
+        "not_expected": [
+          "packages/server/src/unstable-core-do-not-import/clientish/serialize.ts",
+          "packages/server/src/unstable-core-do-not-import/clientish/serialize.test.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "trpc",
+      "base_commit": "9d4b3b975197890a71cac20a7a0836ef349c087b",
+      "source_commit": "d92cc45b3e6edb5805474112feacbe9f386a97ee",
+      "prompt": "The websocket client sends connectionParams but doesn't apply the configured encoder to them, so a custom encoder gets ignored for connection params. Make the websocket connection use the specified encoder when building connection params.",
+      "gold_files": {
+        "must_include": [
+          "packages/client/src/links/wsLink/wsClient/utils.ts",
+          "packages/client/src/links/wsLink/wsClient/wsClient.ts",
+          "packages/client/src/links/wsLink/wsClient/wsConnection.ts"
+        ],
+        "useful_context": [
+          "packages/client/src/links/wsLink/wsClient/encoder.ts",
+          "packages/client/src/links/wsLink/wsClient/options.ts",
+          "packages/client/src/links/wsLink/createWsClient.ts"
+        ],
+        "not_expected": [
+          "packages/client/src/links/wsLink/wsClient/requestManager.ts",
+          "packages/client/src/links/wsLink/wsLink.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "trpc",
+      "base_commit": "346868cca36c26c4d12ad5ba30dbcf6ed9dc96c5",
+      "source_commit": "ec32cdd9da013ca2bc493cfc7ac7f51db0c55557",
+      "prompt": "When a batched streaming request contains multiple calls and one of the later calls fails, the error that comes back reports the wrong path, input, and type because it's always reading the first call in the batch. Make the streaming batch handler use the index of the call that actually errored so errors are attributed correctly.",
+      "gold_files": {
+        "must_include": [
+          "packages/client/src/internals/types.ts",
+          "packages/client/src/links/httpBatchStreamLink.ts",
+          "packages/server/src/unstable-core-do-not-import/http/resolveResponse.ts"
+        ],
+        "useful_context": [
+          "packages/tests/server/batching.test.ts",
+          "packages/client/src/links/httpBatchLink.ts",
+          "packages/client/src/links/types.ts"
+        ],
+        "not_expected": [
+          "packages/client/src/links/splitLink.ts",
+          "packages/client/src/links/httpLink.ts",
+          "packages/client/src/internals/dataLoader.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "zod",
+      "base_commit": "cc9139d209001bfdeb23dfe2d5b0262c02c950cf",
+      "source_commit": "0e960108f0d98dbea7844a8ff914f0980352f636",
+      "prompt": "z.record called with a single argument used to work but now produces a broken schema.",
+      "gold_files": {
+        "must_include": [
+          "packages/zod/src/v4/classic/schemas.ts",
+          "packages/zod/src/v4/mini/schemas.ts"
+        ],
+        "useful_context": [
+          "packages/zod/src/v4/classic/tests/record.test.ts",
+          "packages/zod/src/v4/mini/tests/index.test.ts",
+          "packages/zod/src/v4/core/schemas.ts"
+        ],
+        "not_expected": [
+          "packages/zod/src/v4/classic/coerce.ts",
+          "packages/zod/src/v4/mini/coerce.ts",
+          "packages/zod/src/v4/classic/iso.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "easy",
+      "repo_shape": "monorepo",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "zod",
+      "base_commit": "45acd2ad78fb34ef61c5b72e9c03dfeaa432bef9",
+      "source_commit": "476ae243e86344af08d6c396deed082e83d7d7e1",
+      "prompt": "The cuid() string validator is too loose and accepts punctuation-shaped false positives. Tighten its regex to only allow real base36 CUID v1 bodies (start with c, allowlist character class like the other id validators), and mark the CUID v1 surfaces as deprecated in favor of cuid2.",
+      "gold_files": {
+        "must_include": [
+          "packages/zod/src/v4/classic/schemas.ts",
+          "packages/zod/src/v4/core/api.ts",
+          "packages/zod/src/v4/core/regexes.ts",
+          "packages/zod/src/v4/core/schemas.ts",
+          "packages/zod/src/v4/mini/schemas.ts"
+        ],
+        "useful_context": [
+          "packages/zod/src/v4/classic/tests/string.test.ts",
+          "packages/zod/src/v4/classic/tests/template-literal.test.ts",
+          "packages/zod/src/v4/classic/tests/continuability.test.ts",
+          "packages/zod/src/v4/classic/tests/to-json-schema.test.ts"
+        ],
+        "not_expected": [
+          "packages/zod/src/v4/core/checks.ts",
+          "packages/zod/src/v4/core/errors.ts",
+          "packages/zod/src/v4/classic/iso.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "zod",
+      "base_commit": "2564caa440e690fd3ad58ce55fdff0fe073d6cc0",
+      "source_commit": "5b7ed214526cb5a7cc508aec236603ff79ae9579",
+      "prompt": "multipleOf validation gives wrong results for values written in scientific notation such as 2.5e-7. Replace the decimal-string remainder logic with a tolerance-based comparison so the floating point check is correct.",
+      "gold_files": {
+        "must_include": [
+          "packages/zod/src/v3/types.ts",
+          "packages/zod/src/v4/core/util.ts"
+        ],
+        "useful_context": [
+          "packages/zod/src/v4/classic/tests/number.test.ts",
+          "packages/zod/src/v4/core/checks.ts",
+          "packages/zod/src/v3/external.ts"
+        ],
+        "not_expected": [
+          "packages/zod/src/v3/errors.ts",
+          "packages/zod/src/v3/ZodError.ts",
+          "packages/zod/src/v4/core/api.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "zod",
+      "base_commit": "28f39a6d97ce903ed0d2f6cd99a60d390faa7adf",
+      "source_commit": "65fab33e287bba2db5942c7f9ad905ac98f62fce",
+      "prompt": "Allow .superRefine() to accept a `when` option that gates whether the refinement runs, matching the way other checks support conditional execution. The params type for superRefine should expose only the `when` field, and the option should be wired through the mini build too.",
+      "gold_files": {
+        "must_include": [
+          "packages/zod/src/v4/classic/schemas.ts",
+          "packages/zod/src/v4/core/api.ts",
+          "packages/zod/src/v4/core/checks.ts",
+          "packages/zod/src/v4/mini/schemas.ts"
+        ],
+        "useful_context": [
+          "packages/zod/src/v4/classic/tests/refine.test.ts",
+          "packages/zod/src/v4/core/schemas.ts",
+          "packages/zod/src/v4/mini/checks.ts"
+        ],
+        "not_expected": [
+          "packages/zod/src/v4/core/errors.ts",
+          "packages/zod/src/v4/core/parse.ts",
+          "packages/zod/src/v4/classic/checks.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "zod",
+      "base_commit": "87cf0f93cd0f34bdc69f11c9377568e6812841c4",
+      "source_commit": "7163e6f25ae8c90be79bd588417440c047ee30b0",
+      "prompt": "Add z.invertCodec: given a ZodCodec, return a new codec with input/output schemas and decode/encode transforms swapped. Wire it up for classic and mini.",
+      "gold_files": {
+        "must_include": [
+          "packages/zod/src/v4/classic/schemas.ts",
+          "packages/zod/src/v4/mini/schemas.ts"
+        ],
+        "useful_context": [
+          "packages/zod/src/v4/classic/tests/codec.test.ts",
+          "packages/zod/src/v4/mini/tests/codec.test.ts",
+          "packages/zod/src/v4/classic/external.ts",
+          "packages/zod/src/v4/mini/external.ts"
+        ],
+        "not_expected": [
+          "packages/zod/src/v4/classic/parse.ts",
+          "packages/zod/src/v4/mini/coerce.ts",
+          "packages/zod/src/v4/mini/parse.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "zod",
+      "base_commit": "fbe8ad1b709460fc45d88fdcb5eca591198de60d",
+      "source_commit": "dfd8766bf44943eb0dc136bb87b53f6bde008995",
+      "prompt": "Our bundler keeps warning about a circular dependency between the classic string schemas module and the iso module in v4. Untangle the two-way import cycle so the iso module no longer imports back from the schemas module, without changing any public API like z.iso.datetime() or z.string().datetime().",
+      "gold_files": {
+        "must_include": [
+          "packages/zod/src/v4/classic/iso.ts",
+          "packages/zod/src/v4/classic/schemas.ts"
+        ],
+        "useful_context": [
+          "packages/treeshake/tests/no-circular-imports.test.ts",
+          "packages/zod/src/v4/classic/tests/no-circular-imports.test.ts",
+          "packages/zod/src/v4/classic/external.ts",
+          "packages/zod/src/v4/classic/index.ts"
+        ],
+        "not_expected": [
+          "packages/zod/src/v4/classic/coerce.ts",
+          "packages/zod/src/v4/classic/parse.ts",
+          "packages/zod/src/v4/classic/errors.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "zustand",
+      "base_commit": "13439986a8cb036d80f86563955fcc891fdc2b2f",
+      "source_commit": "70158913da456f6e2c3e47e951efff95f06b3d42",
+      "prompt": "Importing the package in a native ESM environment breaks because React ships as CommonJS and we use named imports of React's hooks/helpers. Fix the imports so they work under ESM by importing the default React export and destructuring the members we need.",
+      "gold_files": {
+        "must_include": [
+          "src/context.ts",
+          "src/react.ts",
+          "src/react/shallow.ts",
+          "src/traditional.ts"
+        ],
+        "useful_context": [
+          "src/vanilla.ts",
+          "src/index.ts"
+        ],
+        "not_expected": [
+          "src/shallow.ts",
+          "src/vanilla/shallow.ts",
+          "src/middleware.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "zustand",
+      "base_commit": "8ced2719ac13bcb06574ef0609207b3ead55ca7e",
+      "source_commit": "a1c7f1c20f21cf595bc954d9183000a9f5a4d428",
+      "prompt": "Our middleware implementations use cryptic one-letter parameter names like 'a' and 'f' that hurt readability. Rename these to descriptive names (e.g. arg/args and fn) across the middleware so the code is easier to follow, without changing any behavior.",
+      "gold_files": {
+        "must_include": [
+          "src/middleware/combine.ts",
+          "src/middleware/devtools.ts",
+          "src/middleware/immer.ts",
+          "src/middleware/redux.ts"
+        ],
+        "useful_context": [
+          "src/middleware/persist.ts",
+          "src/middleware/subscribeWithSelector.ts",
+          "src/vanilla.ts"
+        ],
+        "not_expected": [
+          "tests/devtools.test.tsx",
+          "tests/middlewareTypes.test.tsx"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "zustand",
+      "base_commit": "7e15364dea3a43a4e8eced2c87f5c0a49571facc",
+      "source_commit": "a262c9f1f3119b9b05f1a441606a8bd0d7e0aac1",
+      "prompt": "useStore should accept read-only store handles, not just full store APIs. Loosen its type signature so it works with a store exposing only getState, getInitialState and subscribe.",
+      "gold_files": {
+        "must_include": [
+          "src/react.ts",
+          "src/traditional.ts"
+        ],
+        "useful_context": [
+          "src/vanilla.ts",
+          "src/react/shallow.ts"
+        ],
+        "not_expected": [
+          "src/index.ts",
+          "src/shallow.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "zustand",
+      "base_commit": "929b5470549e274d6f7fd901380b1ed20b379e24",
+      "source_commit": "d2ac8205ec618e0524b025401fb6590aed6c74d7",
+      "prompt": "Make the ExtractState helper type a public export. Right now it is defined privately, but consumers need it; move it into the vanilla store module and export it, then document its availability.",
+      "gold_files": {
+        "must_include": [
+          "src/react.ts",
+          "src/vanilla.ts"
+        ],
+        "useful_context": [
+          "docs/guides/typescript.md",
+          "src/traditional.ts",
+          "src/index.ts",
+          "src/types.d.ts"
+        ],
+        "not_expected": [
+          "src/shallow.ts",
+          "src/middleware.ts",
+          "src/react/shallow.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "literal-token"
+    }
+  ]
+}
