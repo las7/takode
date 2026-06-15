@@ -1,0 +1,25 @@
+{
+  "source": "ILLUSTRATIVE TEMPLATE — replace with your recorded runs (see docs/ab-eval.md). These are NOT measured results.",
+  "tasks": [
+    { "id": "t1", "prompt": "Add organization-level team invites", "repo": "acme-app" },
+    { "id": "t2", "prompt": "Add a field through API, type, UI, and test", "repo": "acme-app" },
+    { "id": "t3", "prompt": "Rename a domain type across frontend/backend", "repo": "acme-app" },
+    { "id": "t4", "prompt": "Add validation to an existing form", "repo": "acme-app" },
+    { "id": "t5", "prompt": "Refactor a service method signature", "repo": "acme-app" },
+    { "id": "t6", "prompt": "Fix a bug requiring cross-file understanding", "repo": "acme-app" }
+  ],
+  "runs": [
+    { "taskId": "t1", "agent": "claude-code", "arm": "without", "success": true,  "validationLoops": 3, "failedChecks": 2, "filesRead": 21, "irrelevantEdits": 1, "missedCallSites": 1, "humanCorrections": 2, "toolCalls": 31 },
+    { "taskId": "t1", "agent": "claude-code", "arm": "with",    "success": true,  "validationLoops": 1, "failedChecks": 0, "filesRead": 11, "irrelevantEdits": 0, "missedCallSites": 0, "humanCorrections": 0, "toolCalls": 19 },
+    { "taskId": "t2", "agent": "claude-code", "arm": "without", "success": false, "validationLoops": 4, "failedChecks": 3, "filesRead": 24, "irrelevantEdits": 2, "missedCallSites": 2, "humanCorrections": 3, "toolCalls": 38 },
+    { "taskId": "t2", "agent": "claude-code", "arm": "with",    "success": true,  "validationLoops": 2, "failedChecks": 1, "filesRead": 13, "irrelevantEdits": 0, "missedCallSites": 0, "humanCorrections": 1, "toolCalls": 22 },
+    { "taskId": "t3", "agent": "claude-code", "arm": "without", "success": false, "validationLoops": 4, "failedChecks": 3, "filesRead": 27, "irrelevantEdits": 2, "missedCallSites": 3, "humanCorrections": 3, "toolCalls": 41 },
+    { "taskId": "t3", "agent": "claude-code", "arm": "with",    "success": true,  "validationLoops": 2, "failedChecks": 1, "filesRead": 14, "irrelevantEdits": 1, "missedCallSites": 0, "humanCorrections": 1, "toolCalls": 24 },
+    { "taskId": "t4", "agent": "claude-code", "arm": "without", "success": true,  "validationLoops": 2, "failedChecks": 1, "filesRead": 14, "irrelevantEdits": 1, "missedCallSites": 0, "humanCorrections": 1, "toolCalls": 22 },
+    { "taskId": "t4", "agent": "claude-code", "arm": "with",    "success": true,  "validationLoops": 1, "failedChecks": 0, "filesRead": 9,  "irrelevantEdits": 0, "missedCallSites": 0, "humanCorrections": 0, "toolCalls": 15 },
+    { "taskId": "t5", "agent": "claude-code", "arm": "without", "success": true,  "validationLoops": 3, "failedChecks": 2, "filesRead": 19, "irrelevantEdits": 1, "missedCallSites": 2, "humanCorrections": 2, "toolCalls": 29 },
+    { "taskId": "t5", "agent": "claude-code", "arm": "with",    "success": true,  "validationLoops": 1, "failedChecks": 0, "filesRead": 12, "irrelevantEdits": 0, "missedCallSites": 0, "humanCorrections": 0, "toolCalls": 18 },
+    { "taskId": "t6", "agent": "claude-code", "arm": "without", "success": false, "validationLoops": 4, "failedChecks": 3, "filesRead": 23, "irrelevantEdits": 2, "missedCallSites": 2, "humanCorrections": 3, "toolCalls": 36 },
+    { "taskId": "t6", "agent": "claude-code", "arm": "with",    "success": true,  "validationLoops": 2, "failedChecks": 1, "filesRead": 13, "irrelevantEdits": 0, "missedCallSites": 1, "humanCorrections": 1, "toolCalls": 23 }
+  ]
+}

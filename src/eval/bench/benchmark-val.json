@@ -1,0 +1,903 @@
+{
+  "description": "Realistic-prompt benchmark: descriptive agent prompts authored from real commits (blind to takode), ground truth split into must-edit vs useful-context. Anchored to real diffs; prompts contain no file paths.",
+  "items": [
+    {
+      "repo": "h3",
+      "base_commit": "6365f0575093ed8f8e0003971e6c33469feb3709",
+      "source_commit": "0dd71203f5778fc1efe934c3dcdc4bef439c05b2",
+      "prompt": "Passing a whole app instance into `use()` (like older v1 code that did `app.use(router)`) blows up with \"input is not a function\". When the argument isn't a function but looks like an app, treat it like mounting instead of registering it as middleware, and update the typing so this is allowed.",
+      "gold_files": {
+        "must_include": [
+          "src/h3.ts",
+          "src/types/h3.ts"
+        ],
+        "useful_context": [
+          "test/mount.test.ts",
+          "src/utils/middleware.ts",
+          "src/handler.ts"
+        ],
+        "not_expected": [
+          "src/utils/route.ts",
+          "src/index.ts",
+          "src/event.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "h3",
+      "base_commit": "7791538e15ca22437307c06b78fa155bb73632a6",
+      "source_commit": "0e751b4059060f2ade01a0bdfd96b0f5ffc8a26d",
+      "prompt": "The static file serving utility can be tricked into path traversal using percent-encoded dot segments in the request path, letting requests escape the served root. Normalize `.` and `..` segments after decoding so the resolved path can never climb above the root.",
+      "gold_files": {
+        "must_include": [
+          "src/utils/internal/path.ts",
+          "src/utils/static.ts"
+        ],
+        "useful_context": [
+          "test/static.test.ts",
+          "src/utils/internal/mime.ts",
+          "src/utils/internal/encoding.ts"
+        ],
+        "not_expected": [
+          "src/utils/proxy.ts",
+          "src/utils/cache.ts",
+          "src/utils/base.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "h3",
+      "base_commit": "d6b5f2a74a70afa2778bda161249b06e7b961d84",
+      "source_commit": "1ec9c943a7921b420005e1ba479f19e2ea52e1f2",
+      "prompt": "Let callers customize the error thrown when request body or query validation fails by accepting an optional `onError` hook in the validated-input utilities. The hook should receive the validation failure result and return custom error details, threading through the body and request validation helpers.",
+      "gold_files": {
+        "must_include": [
+          "src/handler.ts",
+          "src/utils/body.ts",
+          "src/utils/internal/validate.ts",
+          "src/utils/request.ts"
+        ],
+        "useful_context": [
+          "test/validate.test.ts",
+          "test/handler.test.ts",
+          "docs/2.utils/1.request.md",
+          "src/utils/internal/standard-schema.ts"
+        ],
+        "not_expected": [
+          "src/utils/cookie.ts",
+          "src/utils/session.ts",
+          "src/error.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "hard",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "h3",
+      "base_commit": "972184d72afc180de5bc9cf18bb5aae063ace927",
+      "source_commit": "4dea405ad86b885c926fcc1bd1694d28e602b730",
+      "prompt": "Add a `getValidatedCookies` utility that parses all request cookies and validates them against a Standard Schema or a custom validator function, returning the typed output.",
+      "gold_files": {
+        "must_include": [
+          "src/index.ts",
+          "src/utils/cookie.ts"
+        ],
+        "useful_context": [
+          "test/unit/cookie-validation.test.ts",
+          "test/unit/package.test.ts",
+          "docs/2.utils/3.cookie.md",
+          "src/utils/internal/validate.ts",
+          "src/utils/internal/standard-schema.ts"
+        ],
+        "not_expected": [
+          "src/utils/session.ts",
+          "src/utils/request.ts",
+          "src/utils/auth.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "h3",
+      "base_commit": "d1d479bf949c3805bae155d3e10d244f32d59464",
+      "source_commit": "96fae17528f6631032c0dcd338a53c069a483a1d",
+      "prompt": "Add a response helper that redirects the client back to the page they came from, using the `referer` request header. It should fall back to a configurable path (default `/`) when the referer is missing or points at a different origin, strip the query string by default, and be exported as a public utility.",
+      "gold_files": {
+        "must_include": [
+          "src/index.ts",
+          "src/utils/response.ts"
+        ],
+        "useful_context": [
+          "test/utils.test.ts",
+          "test/unit/package.test.ts",
+          "docs/2.utils/2.response.md",
+          "src/event.ts"
+        ],
+        "not_expected": [
+          "src/utils/request.ts",
+          "src/utils/proxy.ts",
+          "src/utils/cookie.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "h3",
+      "base_commit": "e5c660d965e683c24ebd99c06e4e9ede32132a88",
+      "source_commit": "d34204aadc468ef63b11c9931559a15885b19706",
+      "prompt": "CORS headers configured via the CORS utilities are dropped when a handler throws and an error response is produced, which breaks cross-origin error handling in browsers. Make the CORS headers persist onto error responses as well as successful ones.",
+      "gold_files": {
+        "must_include": [
+          "src/event.ts",
+          "src/response.ts",
+          "src/utils/cors.ts"
+        ],
+        "useful_context": [
+          "test/unit/cors.test.ts",
+          "docs/1.guide/1.basics/6.error.md",
+          "src/error.ts",
+          "src/utils/internal/cors.ts"
+        ],
+        "not_expected": [
+          "src/handler.ts",
+          "src/utils/auth.ts",
+          "src/utils/middleware.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "ky",
+      "base_commit": "bbc98fc6970ce52e9a88b8af31c01c15c6f363a3",
+      "source_commit": "1b8e1ff777e31382165500ae2965d79a4ee4f63d",
+      "prompt": "When a response has no body, calling .json() currently resolves to undefined instead of surfacing the empty-body problem. Make it throw the way a real parse failure would, and stop special-casing 204 responses so they behave the same as any other empty body.",
+      "gold_files": {
+        "must_include": [
+          "source/core/Ky.ts",
+          "source/types/ResponsePromise.ts"
+        ],
+        "useful_context": [
+          "test/main.ts",
+          "readme.md",
+          "source/types/options.ts",
+          "source/types/standard-schema.ts"
+        ],
+        "not_expected": [
+          "source/core/constants.ts",
+          "source/types/response.ts",
+          "source/utils/type-guards.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "ky",
+      "base_commit": "7f2eade94249f5c459af010a4f6911a29b6de2e8",
+      "source_commit": "2df9b7e71963b8d0bb7edd172a5d3518c2778330",
+      "prompt": "Fix a few state-leak and forwarding bugs around the request lifecycle: clone nested retry options before init hooks run so hook mutations from one request don't bleed into others, avoid canceling a shared response body when an afterResponse hook wraps it in a new Response, and forward all non-standard, non-Ky options straight to fetch() instead of filtering them against the Request object so fetch-only extensions like dispatcher and Next.js next survive.",
+      "gold_files": {
+        "must_include": [
+          "source/core/Ky.ts",
+          "source/core/constants.ts",
+          "source/utils/normalize.ts",
+          "source/utils/options.ts"
+        ],
+        "useful_context": [
+          "test/fetch.ts",
+          "test/hooks.ts",
+          "test/main.ts",
+          "source/types/options.ts",
+          "source/utils/merge.ts"
+        ],
+        "not_expected": [
+          "source/utils/body.ts",
+          "source/utils/timeout.ts",
+          "source/types/hooks.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "ky",
+      "base_commit": "bb8412ee37bde3ca9b6067ef643f03002069764c",
+      "source_commit": "7565d947daf4fb82a52c8583bf53dbcf8a734306",
+      "prompt": "Clean up the helper that estimates request body size for upload progress. Reuse a single TextEncoder instance rather than allocating one per call, detect typed arrays correctly so their byte length is measured, and drop the unreachable branches that tried to handle non-BodyInit values.",
+      "gold_files": {
+        "must_include": [
+          "source/core/constants.ts",
+          "source/utils/body.ts"
+        ],
+        "useful_context": [
+          "source/types/options.ts",
+          "source/core/Ky.ts"
+        ],
+        "not_expected": [
+          "source/utils/normalize.ts",
+          "source/utils/merge.ts",
+          "source/utils/timeout.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "easy",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "ky",
+      "base_commit": "191057d135c1cfe07f9fa16978c2482969ccac20",
+      "source_commit": "87c6740ca236f58822f922322c7b183c18214a1b",
+      "prompt": "Add an `init` hook that runs before the request is constructed and lets users synchronously mutate the options object (such as searchParams or headers). Make sure it is merged like the other hooks and exported from the public types.",
+      "gold_files": {
+        "must_include": [
+          "source/core/Ky.ts",
+          "source/index.ts",
+          "source/types/hooks.ts",
+          "source/utils/merge.ts"
+        ],
+        "useful_context": [
+          "test/hooks.ts",
+          "readme.md",
+          "source/types/options.ts",
+          "source/core/constants.ts"
+        ],
+        "not_expected": [
+          "source/utils/normalize.ts",
+          "source/types/retry.ts",
+          "source/utils/options.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "ky",
+      "base_commit": "3713ce8d4bc50db655837bb1dd79550df24219fc",
+      "source_commit": "c20d7c78da256a89d56138e9091d0253b83cde99",
+      "prompt": "Right now the request timeout covers the whole operation including all retries. Change it so the timeout applies per attempt instead, and add a separate overall timeout option that bounds the entire operation (retries plus delays) and throws a TimeoutError when exceeded.",
+      "gold_files": {
+        "must_include": [
+          "source/core/Ky.ts",
+          "source/core/constants.ts",
+          "source/types/options.ts"
+        ],
+        "useful_context": [
+          "test/retry.ts",
+          "test/hooks.ts",
+          "test/http-error.ts",
+          "readme.md",
+          "source/utils/timeout.ts",
+          "source/types/retry.ts"
+        ],
+        "not_expected": [
+          "source/utils/delay.ts",
+          "source/types/ResponsePromise.ts",
+          "source/utils/normalize.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "hard",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "react-router",
+      "base_commit": "0041c694f44eb4abf5fd247e38e5444cce52f542",
+      "source_commit": "44c34783abbdd2be1a9fe1a4b843d49e704f9a0e",
+      "prompt": "useFetchers seems to flash stale form data and the fetchers list keeps churning between renders. Stop the flicker and avoid mutating the shared fetcher state in place.",
+      "gold_files": {
+        "must_include": [
+          "packages/react-router/lib/dom/lib.tsx",
+          "packages/react-router/lib/router/router.ts"
+        ],
+        "useful_context": [
+          "packages/react-router/__tests__/dom/data-browser-router-test.tsx",
+          "packages/react-router/__tests__/router/fetchers-test.ts",
+          "packages/react-router/.changes/patch.fix-fetcher-formdata-flicker.md"
+        ],
+        "not_expected": [
+          "packages/react-router/lib/dom/server.tsx",
+          "packages/react-router/lib/dom/dom.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "react-router",
+      "base_commit": "6b01f85a4ed376eea14425b2f823fb13f6a99de0",
+      "source_commit": "522bc1b8cd0d7b3565bf9193789f2b7d5503856b",
+      "prompt": "Add an unstable_useRouterState hook.",
+      "gold_files": {
+        "must_include": [
+          "packages/react-router/index.ts",
+          "packages/react-router/lib/hooks.tsx",
+          "packages/react-router/lib/router/router.ts"
+        ],
+        "useful_context": [
+          "packages/react-router/__tests__/unstable-useRouterState-test.tsx",
+          "packages/react-router/.changes/unstable.use-router-state.md",
+          "packages/react-router/lib/context.ts"
+        ],
+        "not_expected": [
+          "packages/react-router/lib/components.tsx",
+          "packages/react-router/lib/dom/lib.tsx"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "react-router",
+      "base_commit": "10a968671d94a1147d78e766cffae33c6d151162",
+      "source_commit": "6f18edde6b5eac5f7028bfde885bbb8031025480",
+      "prompt": "The Scripts component emits modulepreload link tags for route modules but doesn't propagate the configured nonce onto them, which trips up strict Content Security Policies. Make sure the nonce is applied to those modulepreload links as well.",
+      "gold_files": {
+        "must_include": [
+          "integration/sri-test.ts",
+          "packages/react-router/lib/dom/ssr/components.tsx"
+        ],
+        "useful_context": [
+          "packages/react-router/__tests__/dom/ssr/components-test.tsx",
+          "packages/react-router/.changes/patch.add-nonce-scripts-modulepreload.md",
+          "packages/react-router/lib/dom/ssr/links.ts"
+        ],
+        "not_expected": [
+          "packages/react-router/lib/dom/ssr/data.ts",
+          "packages/react-router/lib/dom/ssr/hydration.tsx"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "easy",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "react-router",
+      "base_commit": "e62c3f15808da80252af4edc50867a1819777d00",
+      "source_commit": "89996bd067d841b0e3be0e0b95e013e67a6a522a",
+      "prompt": "Errors that occur during the initial router load are not delivered to the onError callback when RouterProvider mounts after the router has already finished initializing. Buffer state updates that fire while there are no subscribers and replay them to the first subscriber so these initial-load errors still reach onError on a late mount.",
+      "gold_files": {
+        "must_include": [
+          "packages/react-router/lib/components.tsx",
+          "packages/react-router/lib/router/router.ts"
+        ],
+        "useful_context": [
+          "packages/react-router/__tests__/dom/client-on-error-test.tsx",
+          "packages/react-router/.changes/patch.fix-onerror-initial-errors.md",
+          "packages/react-router/lib/dom/ssr/components.tsx"
+        ],
+        "not_expected": [
+          "packages/react-router/__tests__/dom/data-browser-router-test.tsx",
+          "packages/react-router/__tests__/dom/concurrent-mode-navigations-test.tsx"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "react-router",
+      "base_commit": "4b464a9ac2c566841d08722181e4d5f34f36f64b",
+      "source_commit": "c35008f7f4abbf0872a4934e4e83e0f18046eb40",
+      "prompt": "During config resolution in the dev package, emit a console warning for any stable upcoming v8 future flags (like middleware, split route modules, the Vite environment API, and pass-through requests) that the user hasn't opted into yet, pointing them at the upgrade guide so they can adopt the flags before they become mandatory.",
+      "gold_files": {
+        "must_include": [
+          "integration/cli-test.ts",
+          "packages/react-router-dev/config/config.ts"
+        ],
+        "useful_context": [
+          "packages/react-router-dev/__tests__/future-flags-test.ts",
+          "packages/react-router-dev/.changes/minor.v8-future-flag-warnings.md",
+          "packages/react-router-dev/config/routes.ts"
+        ],
+        "not_expected": [
+          "packages/react-router-dev/config/format.ts",
+          "packages/react-router-dev/config/is-react-router-repo.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "react-router",
+      "base_commit": "cfb5fb0f41bfd8034bd5931f0b9a8e4da8ed0f11",
+      "source_commit": "dc996ea6a4edc08c37ca1f80e2c5c6c88e64377e",
+      "prompt": "When the router is created with a custom window option, browser URL construction still reads from the global window instead of the configured one, which breaks URL resolution in environments that provide their own window. Thread the configured window through to the browser URL helper so it no longer depends on the ambient global.",
+      "gold_files": {
+        "must_include": [
+          "packages/react-router/lib/router/history.ts",
+          "packages/react-router/lib/router/router.ts"
+        ],
+        "useful_context": [
+          "packages/react-router/__tests__/router/browser-test.ts",
+          "packages/react-router/.changes/patch.fix-browser-history-window-url-base.md",
+          "packages/react-router/lib/router/utils.ts"
+        ],
+        "not_expected": [
+          "packages/react-router/lib/router/links.ts",
+          "packages/react-router/lib/router/instrumentation.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "tanstack-router",
+      "base_commit": "6b453dfafcccc388a894031db9d31504f0510b4f",
+      "source_commit": "2cca73c92262ffd96dac4e283c9f69fb37f4b43a",
+      "prompt": "Search middleware functions like retainSearchParams currently see the raw input type of the search schema rather than the validated output. Fix the typing so the search object passed into a search middleware reflects the validator's output type instead of its input type.",
+      "gold_files": {
+        "must_include": [
+          "packages/router-core/src/route.ts",
+          "packages/router-core/src/searchMiddleware.ts"
+        ],
+        "useful_context": [
+          "packages/router-core/tests/searchMiddleware.test-d.ts",
+          "packages/router-core/src/link.ts",
+          "packages/router-core/src/searchParams.ts"
+        ],
+        "not_expected": [
+          "packages/router-core/src/router.ts",
+          "packages/router-core/src/utils.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "tanstack-router",
+      "base_commit": "3dcc016fc19c0ef210de0aced7872d1443cdf8da",
+      "source_commit": "7a83e67e6596fbef21cb0a88a7127f5935bed2ba",
+      "prompt": "When a route's search validator supplies default values during navigation, retainSearchParams is incorrectly keeping those freshly-defaulted values instead of preserving the search params that were actually present before. Make retained search params win over validator-injected defaults so the user's current search values are not clobbered.",
+      "gold_files": {
+        "must_include": [
+          "packages/router-core/src/router.ts",
+          "packages/router-core/src/searchMiddleware.ts",
+          "packages/router-core/src/utils.ts"
+        ],
+        "useful_context": [
+          "packages/router-core/tests/searchMiddleware.test.ts",
+          "packages/router-core/tests/build-location.test.ts",
+          "packages/router-core/src/route.ts"
+        ],
+        "not_expected": [
+          "packages/router-core/src/link.ts",
+          "packages/router-core/src/searchParams.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "tanstack-router",
+      "base_commit": "35a7d9cd5a0e6e19a6ad6f5b79b89b4f069a17bc",
+      "source_commit": "7df0d02bfb1407b1f07731ef69af24e2f0e415d7",
+      "prompt": "Escaped underscore segments in route file names get mangled when index routes are generated. Make the route node generation keep those escaped underscores intact for both physical and virtual route trees.",
+      "gold_files": {
+        "must_include": [
+          "packages/router-generator/src/filesystem/physical/getRouteNodes.ts",
+          "packages/router-generator/src/filesystem/virtual/getRouteNodes.ts"
+        ],
+        "useful_context": [
+          "packages/router-generator/tests/utils.test.ts",
+          "packages/router-generator/src/utils.ts",
+          "packages/router-generator/src/types.ts"
+        ],
+        "not_expected": [
+          "packages/router-generator/src/filesystem/physical/rootPathId.ts",
+          "packages/router-generator/src/filesystem/virtual/config.ts",
+          "packages/router-generator/src/filesystem/virtual/loadConfigFile.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "tanstack-router",
+      "base_commit": "9902eb4c61b079a8da0ec098fae1c474d37c0f27",
+      "source_commit": "afa40ef46c273c53646ba33f607fc618a07ffede",
+      "prompt": "Make HEAD requests to a server route fall back to the GET handler (then ANY) when no explicit HEAD handler is defined, per RFC 9110, while still returning the same headers as GET but no body.",
+      "gold_files": {
+        "must_include": [
+          "e2e/react-start/server-routes/src/routeTree.gen.ts",
+          "packages/start-server-core/src/createStartHandler.ts"
+        ],
+        "useful_context": [
+          "e2e/react-start/server-routes/tests/server-routes.spec.ts",
+          "packages/start-server-core/src/request-handler.ts",
+          "e2e/react-start/server-routes/src/routes/methods/route.tsx"
+        ],
+        "not_expected": [
+          "packages/start-server-core/src/router-manifest.ts",
+          "packages/start-server-core/src/server-functions-handler.ts",
+          "packages/start-server-core/src/request-response.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "tanstack-router",
+      "base_commit": "e2896b5051334913e78792ca39f01e848262b17d",
+      "source_commit": "ce61fa2e65d70973f983ea0f03378903f7751bf5",
+      "prompt": "During an SSR cold start that goes through user middleware, the Start framework entrypoints sometimes expose a partial module facade, producing errors like \"createMiddleware is not a function\". Make the public API names (createServerFn, createMiddleware, createStart, etc.) reliably available from the start framework package entrypoints by re-exporting them explicitly rather than relying solely on the wildcard re-export.",
+      "gold_files": {
+        "must_include": [
+          "packages/react-start/src/index.ts",
+          "packages/solid-start/src/index.ts",
+          "packages/vue-start/src/index.ts"
+        ],
+        "useful_context": [
+          "packages/start-client-core/src/index.tsx",
+          "packages/react-start/src/server.tsx",
+          "packages/react-start/src/client.tsx"
+        ],
+        "not_expected": [
+          "packages/react-start/src/useServerFn.ts",
+          "packages/react-start/src/hydration.ts",
+          "packages/react-start/src/server-rpc.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "tanstack-router",
+      "base_commit": "b3f2ab809e0fee12cd2a015a5256b8c451736d34",
+      "source_commit": "d533f87976704098a40b48f160b37c28c8182806",
+      "prompt": "Add a new route option that lets authors control how ties are broken when several candidate routes with custom params parsing could match the same path. Routes with a higher value should be attempted first during matching, defaulting to zero when unspecified.",
+      "gold_files": {
+        "must_include": [
+          "packages/router-core/src/new-process-route-tree.ts",
+          "packages/router-core/src/route.ts"
+        ],
+        "useful_context": [
+          "packages/router-core/tests/match-params.test.ts",
+          "packages/router-core/tests/new-process-route-tree.test.ts",
+          "docs/router/api/router/RouteOptionsType.md",
+          "docs/router/guide/path-params.md"
+        ],
+        "not_expected": [
+          "packages/router-core/src/load-matches.ts",
+          "packages/router-core/src/ssr/ssr-match-id.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "valtio",
+      "base_commit": "cd361f7fe1f6bd35a6673093b8aa5734f72984e3",
+      "source_commit": "13a59d86d6b60a8eabfcc2c658f619e7d0270f00",
+      "prompt": "When a value is added to a proxySet or proxyMap and then deleted or cleared, components reading the collection via useSnapshot don't re-render correctly, so `has()` returns a stale result. Fix the change tracking so additions followed by removals or clears properly update subscribers, for example by versioning the collection with an epoch counter that the read methods touch.",
+      "gold_files": {
+        "must_include": [
+          "src/vanilla/utils/proxyMap.ts",
+          "src/vanilla/utils/proxySet.ts"
+        ],
+        "useful_context": [
+          "tests/proxyMap.test.tsx",
+          "tests/proxySet.test.tsx",
+          "docs/api/utils/proxyMap.mdx"
+        ],
+        "not_expected": [
+          "src/vanilla/utils/deepClone.ts",
+          "src/vanilla/utils/subscribeKey.ts",
+          "src/vanilla.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "valtio",
+      "base_commit": "26caa885050b5c9ac8c80c90e216599936e925f8",
+      "source_commit": "88ddb95aa1872f67e2d92964bac62efac0f3963e",
+      "prompt": "A snapshot should be deeply immutable, but right now the snapshot type still surfaces mutable collections. Make the snapshot type treat Maps and Sets as read-only so consumers can't accidentally mutate snapshotted state.",
+      "gold_files": {
+        "must_include": [
+          "src/vanilla.ts",
+          "src/vanilla/utils/proxyMap.ts",
+          "src/vanilla/utils/proxySet.ts"
+        ],
+        "useful_context": [
+          "tests/snapshot.test.ts",
+          "docs/api/basic/useSnapshot.mdx"
+        ],
+        "not_expected": [
+          "src/vanilla/utils/proxyWithComputed.ts",
+          "src/vanilla/utils/addComputed.ts",
+          "src/vanilla/utils/watch.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "valtio",
+      "base_commit": "2fc6d3befdac97b0178fcf889a75ee82498044b8",
+      "source_commit": "9ad5228edb0077825c61ba6c308086f2ed947ed0",
+      "prompt": "Building the per-change `op` tuple for every set/delete on a proxy adds overhead for subscribers that don't need it. Make the op payload passed to subscribe listeners opt-in: by default listeners should receive no op, and add a way to globally enable it so consumers like the devtools integration can still get the detailed operations.",
+      "gold_files": {
+        "must_include": [
+          "src/vanilla.ts",
+          "src/vanilla/utils/devtools.ts"
+        ],
+        "useful_context": [
+          "tests/subscribe.test.tsx",
+          "src/vanilla/utils/subscribeKey.ts",
+          "src/vanilla/utils/watch.ts"
+        ],
+        "not_expected": [
+          "src/vanilla/utils/proxyMap.ts",
+          "src/vanilla/utils/proxySet.ts",
+          "src/vanilla/utils/deepClone.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "hard",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "valtio",
+      "base_commit": "73655d1d1db77c36557eafac13196d55d0a8f3bf",
+      "source_commit": "a1959f57ba64c95bb71e1a5e3aef68426a8bfd3c",
+      "prompt": "Cloning a proxy state that contains a proxyMap or a proxySet currently produces a plain object instead of a working reactive collection. Update the deep clone logic so that proxyMap and proxySet instances are detected and rebuilt as new reactive proxyMap/proxySet copies.",
+      "gold_files": {
+        "must_include": [
+          "src/vanilla/utils/deepClone.ts",
+          "src/vanilla/utils/proxyMap.ts",
+          "src/vanilla/utils/proxySet.ts"
+        ],
+        "useful_context": [
+          "src/vanilla.ts",
+          "docs/api/utils/proxyMap.mdx",
+          "docs/api/utils/proxySet.mdx"
+        ],
+        "not_expected": [
+          "src/vanilla/utils/subscribeKey.ts",
+          "src/vanilla/utils/watch.ts",
+          "src/vanilla/utils/devtools.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "single-package",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "valtio",
+      "base_commit": "9b29b645ca0f3622af46400b89b68879b62f16e7",
+      "source_commit": "a806f919885c209e449a8ff01269901cc13a0d8b",
+      "prompt": "Convert the exported arrow-function consts in the vanilla core (proxy, snapshot, ref, unstable_getInternalStates, etc.) to standard function declarations.",
+      "gold_files": {
+        "must_include": [
+          "src/vanilla.ts",
+          "src/vanilla/utils/deepClone.ts"
+        ],
+        "useful_context": [
+          "src/vanilla/utils/proxyMap.ts",
+          "src/vanilla/utils/devtools.ts"
+        ],
+        "not_expected": [
+          "src/vanilla/utils/subscribeKey.ts",
+          "src/vanilla/utils/watch.ts",
+          "src/vanilla/utils/proxySet.ts"
+        ]
+      },
+      "task_type": "refactor",
+      "difficulty": "easy",
+      "repo_shape": "single-package",
+      "prompt_style": "literal-token"
+    },
+    {
+      "repo": "vue-core",
+      "base_commit": "5725222a6bc5d1dd032318349ce0c540b1d63a49",
+      "source_commit": "560def426fc38c1710fda7ddd1ac634d67897960",
+      "prompt": "Memoized v-for blocks (v-memo) keep stale cached vnodes around after the list element is unmounted, so re-mounting reuses outdated memo entries and renders wrong content. Invalidate the memo cache for detached v-for vnodes once they are unmounted.",
+      "gold_files": {
+        "must_include": [
+          "packages/compiler-core/src/transforms/vFor.ts",
+          "packages/runtime-core/src/renderer.ts"
+        ],
+        "useful_context": [
+          "packages/runtime-core/__tests__/helpers/withMemo.spec.ts",
+          "packages/runtime-core/src/helpers/withMemo.ts",
+          "packages/compiler-core/src/transforms/vMemo.ts"
+        ],
+        "not_expected": [
+          "packages/compiler-core/src/transforms/vIf.ts",
+          "packages/compiler-core/src/transforms/vOnce.ts",
+          "packages/runtime-core/src/vnode.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "vue-core",
+      "base_commit": "9438cc54506a38038a1bf4b6698025f9a4cafb48",
+      "source_commit": "6cda71d48bd45c5e0ed2822866b83c4fafff1be9",
+      "prompt": "During server-side rendering, watchers registered in a component with an async setup() can fire after the setup await resolves, which shouldn't happen on the server. Prevent watch callbacks from running after an async setup await completes during SSR.",
+      "gold_files": {
+        "must_include": [
+          "packages/runtime-core/src/apiSetupHelpers.ts",
+          "packages/runtime-core/src/component.ts"
+        ],
+        "useful_context": [
+          "packages/server-renderer/__tests__/ssrWatch.spec.ts",
+          "packages/runtime-core/src/apiWatch.ts",
+          "packages/server-renderer/src/render.ts"
+        ],
+        "not_expected": [
+          "packages/runtime-core/src/componentOptions.ts",
+          "packages/runtime-core/src/componentProps.ts",
+          "packages/runtime-core/src/scheduler.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "vue-core",
+      "base_commit": "1398bf8dfbfef6b1bca154fc98d37044011a51be",
+      "source_commit": "9438cc54506a38038a1bf4b6698025f9a4cafb48",
+      "prompt": "Make v-for complain when it's given a negative count instead of silently doing nothing.",
+      "gold_files": {
+        "must_include": [
+          "packages/runtime-core/src/helpers/renderList.ts",
+          "packages/server-renderer/src/helpers/ssrRenderList.ts"
+        ],
+        "useful_context": [
+          "packages/runtime-core/__tests__/helpers/renderList.spec.ts",
+          "packages/server-renderer/__tests__/ssrRenderList.spec.ts",
+          "packages/runtime-core/src/warning.ts"
+        ],
+        "not_expected": [
+          "packages/runtime-core/src/helpers/renderSlot.ts",
+          "packages/runtime-core/src/helpers/createSlots.ts",
+          "packages/server-renderer/src/helpers/ssrRenderSlot.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "easy",
+      "repo_shape": "monorepo",
+      "prompt_style": "vague"
+    },
+    {
+      "repo": "vue-core",
+      "base_commit": "a2c17004c84e5ce3c4e82e35b806ba381144eed3",
+      "source_commit": "95c33560c9af369d44a7670d0c3b93fb62323be2",
+      "prompt": "When resolving asset URLs in single-file-component templates, references that use Node.js subpath import patterns (the '#'-prefixed import aliases) are incorrectly rewritten or not handled. Update the SFC template asset-URL and srcset handling so these subpath import specifiers are left intact.",
+      "gold_files": {
+        "must_include": [
+          "packages/compiler-sfc/src/template/templateUtils.ts",
+          "packages/compiler-sfc/src/template/transformAssetUrl.ts",
+          "packages/compiler-sfc/src/template/transformSrcset.ts"
+        ],
+        "useful_context": [
+          "packages/compiler-sfc/__tests__/templateTransformAssetUrl.spec.ts",
+          "packages/compiler-sfc/__tests__/templateTransformSrcset.spec.ts",
+          "packages/compiler-sfc/src/compileTemplate.ts"
+        ],
+        "not_expected": [
+          "packages/compiler-sfc/src/parse.ts",
+          "packages/compiler-sfc/src/compileStyle.ts",
+          "packages/compiler-sfc/src/rewriteDefault.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "vue-core",
+      "base_commit": "7f46fd411b4e3f75ca755ee1318ea8e9aff43f56",
+      "source_commit": "c8e2d4adc9112d2529de0434acc1188dfc399bf4",
+      "prompt": "When an effect is created inside an effect scope that has already been stopped, it currently stays alive instead of being immediately cleaned up. Make sure effects created in a stopped scope don't become orphaned and continue running.",
+      "gold_files": {
+        "must_include": [
+          "packages/reactivity/src/effect.ts",
+          "packages/reactivity/src/effectScope.ts"
+        ],
+        "useful_context": [
+          "packages/runtime-core/__tests__/components/Suspense.spec.ts",
+          "packages/reactivity/__tests__/effectScope.spec.ts",
+          "packages/reactivity/src/watch.ts"
+        ],
+        "not_expected": [
+          "packages/reactivity/src/computed.ts",
+          "packages/reactivity/src/reactive.ts",
+          "packages/reactivity/src/dep.ts"
+        ]
+      },
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "repo_shape": "monorepo",
+      "prompt_style": "descriptive"
+    },
+    {
+      "repo": "vue-core",
+      "base_commit": "219d83bd305ce6fc052941acaaf02e7bc70616a4",
+      "source_commit": "e20ddb00188e9935884930046fa572eab7c9dcba",
+      "prompt": "customRef should allow the getter and setter to use different value types, so a custom ref can return one type from its getter while accepting another type in its setter.",
+      "gold_files": {
+        "must_include": [
+          "packages-private/dts-test/ref.test-d.ts",
+          "packages/reactivity/src/ref.ts"
+        ],
+        "useful_context": [
+          "packages/reactivity/__tests__/ref.spec.ts",
+          "packages/reactivity/src/reactive.ts"
+        ],
+        "not_expected": [
+          "packages/reactivity/src/computed.ts",
+          "packages/reactivity/src/effect.ts",
+          "packages/reactivity/src/watch.ts"
+        ]
+      },
+      "task_type": "feature",
+      "difficulty": "easy",
+      "repo_shape": "monorepo",
+      "prompt_style": "literal-token"
+    }
+  ]
+}
